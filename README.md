@@ -41,11 +41,28 @@ Están nombradas en `.env.example`, sin valores.
 
 ## Supabase
 
-1. Crear el proyecto en East US.
-2. Authentication, proveedor Email: desactivar "Confirm email".
-3. Aplicar primero la migración de Jeremy. El mínimo que esta API necesita está en `supabase/README.md`: `profiles(id, role)` y `companies(id, status)`.
-4. Aplicar `supabase/migrations/20261215210000_f1_trigger_consents_storage.sql`.
-5. Pasar la URL y la anon key por privado.
+El CLI está en el repo, no instalado a nivel global. La versión queda fijada en `package.json` (`supabase` 3.6.0). Desde la raíz:
+
+```bash
+npm install
+npx supabase
+```
+
+`supabase init` creó `supabase/config.jsonc`. El directorio ya está enlazado al proyecto de nube `plataforma-empleo-uleam` (`us-east-1`): https://supabase.com/dashboard/project/uevfyglamtyhvpkchwvn
+
+Ese enlace vive en `supabase/.temp` y no se versiona. La cuenta también tiene `devquest`; este repo no apunta ahí.
+
+En el CLI v3 los comandos de base van al stack local salvo que pidas la nube. Para subir migraciones al proyecto enlazado:
+
+```bash
+npx supabase db push --remote --yes
+```
+
+No lo corras dos veces a mano si ya está aplicada: el historial remoto la marca como hecha. La migración crea el mínimo de `profiles` y `companies`. Jeremy agrega columnas con valor por defecto y no recrea esas tablas.
+
+"Confirm email" está desactivado en el proyecto de nube. El cambio se hizo con `config push` sobre un archivo que solo declaraba `auth.email.enable_confirmations`. Un `config push` del `config.jsonc` completo cambiaría también la URL del sitio, el MFA y el pooler, así que no se usa.
+
+La URL pública del API es `https://uevfyglamtyhvpkchwvn.supabase.co`. La anon key y la clave de servicio se copian del dashboard a `.env`, por privado. La contraseña de Postgres ya está en `.env` como `SUPABASE_DB_PASSWORD`.
 
 El trigger crea el perfil al registrarse. Del navegador solo se aceptan los roles `candidato` y `empresa`. `administrador` solo entra si el script lo escribe en `app_metadata` con la clave de servicio.
 
