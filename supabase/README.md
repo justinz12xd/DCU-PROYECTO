@@ -1,27 +1,17 @@
 # Supabase
 
-Proyecto en East US. En Authentication, el proveedor Email queda con "Confirm email" desactivado. La URL y la anon key se comparten por privado, nunca en el repo. La clave de servicio solo va a las variables del proyecto de Vercel cuya raíz es `api`.
+El directorio local está enlazado, con el CLI del repo, al proyecto `plataforma-empleo-uleam` en East US (`us-east-1`).
+
+```bash
+npm install
+npx supabase db push --remote --yes
+```
+
+La URL y la anon key se comparten por privado. La clave de servicio solo va a las variables del proyecto de Vercel cuya raíz es `api`. "Confirm email" ya está desactivado en el proyecto de nube.
 
 ## Orden
 
-1. Jeremy aplica su migración y deja estas dos tablas, como mínimo:
-
-```sql
-create table public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  role text not null check (role in ('candidato', 'empresa', 'administrador'))
-);
-
-create table public.companies (
-  id uuid primary key default gen_random_uuid(),
-  status text not null default 'Pendiente'
-    check (status in ('Pendiente', 'Aprobada', 'Rechazada'))
-);
-```
-
-Las columnas extra que agregue necesitan valor por defecto. El trigger de Justin inserta solo `id` y `role`. Si una columna nueva es `not null` y no tiene default, el registro se rompe.
-
-2. Después se aplica [migrations/20261215210000_f1_trigger_consents_storage.sql](migrations/20261215210000_f1_trigger_consents_storage.sql). Crea `consents`, el trigger del perfil, los buckets privados y dos triggers sobre `companies`. Si `companies` todavía no existe, esta migración no corre.
+[migrations/20261215210000_f1_trigger_consents_storage.sql](migrations/20261215210000_f1_trigger_consents_storage.sql) crea el mínimo de `profiles` y `companies`, `consents`, el trigger del perfil, los buckets privados y los triggers de estado. Jeremy no vuelve a crear esas dos tablas: agrega columnas con valor por defecto. El trigger de Justin inserta solo `id` y `role`. Si una columna nueva es `not null` y no tiene default, el registro se rompe.
 
 Al insertar desde el navegador, el estado queda `Pendiente` aunque el cliente mande `Aprobada`. Cambiar `status` después solo lo logra la clave de servicio, que es la que usa `PATCH /companies/{id}/status`. Derliz puede seguir editando el resto de columnas de la empresa si Jeremy se lo permite con RLS.
 

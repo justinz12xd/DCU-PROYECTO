@@ -1,7 +1,34 @@
--- Carril de Justin. Aplicar después de la migración de Jeremy.
--- Esa migración tiene que dejar public.profiles(id uuid primary key, role text)
--- y public.companies(id uuid primary key, status text). El contrato está en
--- supabase/README.md. Si profiles no existe, el alta de usuarios falla en el trigger.
+-- Carril de Justin. Crea el mínimo de profiles y companies para que los
+-- triggers puedan existir. Jeremy agrega columnas con valor por defecto;
+-- no vuelve a crear estas tablas.
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  role text not null check (role in ('candidato', 'empresa', 'administrador'))
+);
+
+alter table public.profiles enable row level security;
+
+revoke all on table public.profiles from anon, public;
+grant select on table public.profiles to authenticated;
+grant all on table public.profiles to service_role;
+
+create policy profiles_select_propio
+  on public.profiles
+  for select
+  to authenticated
+  using ((select auth.uid()) = id);
+
+create table if not exists public.companies (
+  id uuid primary key default gen_random_uuid(),
+  status text not null default 'Pendiente'
+    check (status in ('Pendiente', 'Aprobada', 'Rechazada'))
+);
+
+alter table public.companies enable row level security;
+
+revoke all on table public.companies from anon, authenticated, public;
+grant all on table public.companies to service_role;
 
 create table public.consents (
   id uuid primary key default gen_random_uuid(),
@@ -72,7 +99,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if coalesce(auth.role(), '') = 'service_role' then
+  if coalesce(auth.jwt() ->> 'role', '') = 'service_role' then
     return new;
   end if;
   new.status := 'Pendiente';
@@ -88,7 +115,7 @@ set search_path = public
 as $$
 begin
   if new.status is distinct from old.status
-     and coalesce(auth.role(), '') <> 'service_role' then
+     and coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
     raise exception 'El estado de la empresa solo lo cambia la API';
   end if;
   return new;
