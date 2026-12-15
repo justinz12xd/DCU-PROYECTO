@@ -1,0 +1,17 @@
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cursor/
+
+# El script usa la clave de servicio. No entra al historial del repo.
+scripts/create_test_users.py
+
+# Empaquetado local, por si más adelante se vuelve al plan de Lambda.
+api/package/
+*.zip
