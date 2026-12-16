@@ -41,12 +41,15 @@ supabase.from("consents").insert({
 
 ## Archivos
 
-El navegador sube el PDF directo a Storage, en la carpeta `{user_id}/{archivo}.pdf`. La API no recibe el archivo.
+El navegador sube el archivo directo a Storage. La API no lo recibe.
 
-- Certificados del candidato: bucket `certificados`.
-- Documentos de la empresa: bucket `documentos-empresa`.
+- Certificados del candidato: bucket privado `certificados`, `{user_id}/{archivo}.pdf`, máximo 5 MB.
+- Documentos de la empresa: bucket privado `documentos-empresa`, `{user_id}/{archivo}.pdf`, máximo 5 MB.
+- Foto, logo y afiche: bucket público `imagenes`, máximo 2 MB, JPG, PNG o WebP.
+  - `perfiles/{user_id}/{archivo}` lo sube el dueño de la cuenta.
+  - `empresas/{user_id}/{archivo}` y `vacantes/{user_id}/{archivo}` los sube solo un perfil `empresa`.
 
-El dueño lee, sube, reemplaza y borra lo suyo. El administrador solo lee.
+El dueño lee, sube, reemplaza y borra lo suyo. El administrador solo lee. En `imagenes`, quien tenga la ruta ve la imagen; no puede listar el bucket.
 
 ## Vacantes, para Jeremy
 

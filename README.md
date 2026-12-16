@@ -66,12 +66,10 @@ La URL pública del API es `https://uevfyglamtyhvpkchwvn.supabase.co`. La anon k
 
 El trigger crea el perfil al registrarse. Del navegador solo se aceptan los roles `candidato` y `empresa`. `administrador` solo entra si el script lo escribe en `app_metadata` con la clave de servicio.
 
-Los PDF van directo del navegador a Storage, en `{user_id}/{archivo}.pdf`:
+Los archivos van directo del navegador a Storage. La API no los recibe.
 
-- `certificados`
-- `documentos-empresa`
-
-Ambos buckets son privados, solo PDF, máximo 5 MB. La API no recibe el archivo: el cuerpo de una función de Vercel se corta en 4,5 MB.
+- `certificados` y `documentos-empresa`: privados, solo PDF, máximo 5 MB, ruta `{user_id}/{archivo}.pdf`.
+- `imagenes`: público, JPG, PNG o WebP, máximo 2 MB. Foto en `perfiles/{user_id}/`, logo en `empresas/{user_id}/` y afiche en `vacantes/{user_id}/`. El logo y el afiche los sube solo el rol `empresa`.
 
 ## API
 
