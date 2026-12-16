@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {ArrowRight,Check,Download,FileText,LogOut,RefreshCw,Upload} from 'lucide-react'
 import {client,hasApi,health,account,missingConsents,accept,version,files,upload,download,listCompanies,decide,publishVacancy,moveApplication,moderateVacancy,loadMetrics,myCompany,listVacancies,listApplications} from './services'
 import {Access,Notice,Policies,demo,policies} from './access'
+import {Tutorial} from './tutorial'
 import {Landing} from './landing'
 import {Fill,PageSkeleton,Rows,morph} from './ui'
 import './portal.css'
@@ -248,7 +249,7 @@ function App(){
     <header className="publicbar"><div className="wrap between">
       <a href="#inicio" className="brand">ULEAM<span>Empleo y Centro<br/>de Negocios</span></a>
       {!session&&!access&&<nav className="desktop" aria-label="Principal"><a href="#como-funciona" className="navlink">Cómo funciona</a><a href="#areas" className="navlink">Áreas</a><a href="#empresas" className="navlink">Empresas</a><a href={demo} className="navlink">Demo</a></nav>}
-      {(session||!access)&&<div className="actions">{session?<button className="btn secondary" onClick={logout}><LogOut/>Cerrar sesión</button>:<><a href="#ingreso" className="navlink">Iniciar sesión</a><a href="#registro" className="btn">Crear cuenta</a></>}</div>}
+      <div className="actions"><Tutorial/>{session?<button className="btn secondary" onClick={logout}><LogOut/>Cerrar sesión</button>:!access&&<><a href="#ingreso" className="navlink">Iniciar sesión</a><a href="#registro" className="btn">Crear cuenta</a></>}</div>
     </div></header>
     <main id="contenido" tabIndex="-1">
     {route==='legal'?<Legal/>:view==='carga'?<PageSkeleton/>:session?<div className="wrap pad stack">

@@ -235,6 +235,10 @@
   .footgrid{grid-template-columns:1fr 1fr}
   .footgrid>div{grid-column:1/-1}
 }
+@media (max-width:760px){
+  .publicbar .tutorial span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .publicbar .tutorial{padding-inline:10px}
+}
 @media (prefers-reduced-motion:reduce){
   .strip-track,.letter,.letter::after{animation:none!important}
   .slip[aria-hidden],.plate button:nth-child(2){display:none}
