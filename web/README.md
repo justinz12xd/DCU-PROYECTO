@@ -1,6 +1,6 @@
 # Empleo ULEAM · Frontend
 
-Aplicación React y Vite para Vercel con raíz web, salida dist y navegación por hash. El portal y el recorrido local comparten tipografía, fotografía, colores y componentes visuales.
+Aplicación React y Vite para Vercel con raíz web, salida dist y navegación por hash. El portal y la demo comparten `public/styles.css`: tipografía, colores y componentes.
 
 ## Desarrollo
 
@@ -13,7 +13,21 @@ Abre http://localhost:5173. Para generar la versión de producción ejecuta npm 
 
 Configura web/.env.local con VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY y VITE_API_URL según el archivo de ejemplo de la raíz. En Vercel usa esas tres variables en el proyecto web. Nunca pongas una clave de servicio ni TEST_USER_PASSWORD en el navegador. El origen del frontend debe figurar en ALLOWED_ORIGINS de la API.
 
+## Diseño
+
+- Color: negro de fondo (cerca del 60 %), rojo solo para la acción o el rechazo (10 %), verde solo para lo confirmado (5 %) y texto blanco. Los grises oscuros separan planos.
+- Forma: esquinas rectas. Titulares en Big Shoulders y texto en Inter, las dos en `public/vendor` con su licencia.
+- `public/styles.css` tiene el sistema completo. `src/portal.css` solo tiene la portada.
+- Los iconos de Lucide se animan al pasar el puntero según la clase que Lucide les pone (`lucide-arrow-right`, `lucide-download`). Un icono nuevo hereda el movimiento general.
+- `public/progress.js` llena la barra de avance de cualquier formulario que tenga un elemento `.fill`. Lo cargan el portal y la demo.
+- Las pantallas cambian con View Transitions (`src/ui.jsx` en el portal, `hashchange` en la demo). Los esqueletos usan la clase `.sk`.
+- Las fotos de `public/areas` y `campus.webp` son sintéticas.
+- El parallax usa animaciones CSS ligadas al scroll. Donde el navegador no las soporta, o si la persona pide menos movimiento, la página se ve quieta y completa.
+
 ## Alcance
+
+- Hay una sola portada, en `src/landing.jsx`. La demo abre directo en la selección de rol.
+- El registro tiene cuatro pasos (`src/access.jsx`) y guarda los dos consentimientos junto con la cuenta. Si ese guardado falla, el portal los pide al entrar.
 
 - El portal usa Supabase Auth, lee el rol en profiles y exige ambos consentimientos v1.0 antes de mostrar el panel. Estudiantes y graduados usan candidato. Solo se permite el registro público de candidato o empresa. La confirmación de correo de Supabase depende de la configuración del equipo.
 - Storage privado usa certificados y documentos-empresa con PDF de hasta 5 MB bajo el UUID del usuario. Volver a subir un documento empresarial sustituye el del mismo tipo.

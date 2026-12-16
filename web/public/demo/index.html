@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
 <title>Empleo y Centro de Negocios · ULEAM</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23cf1430' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M8 6h5v14h6V6h5v19H8z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../styles.css">
 <script defer src="../vendor/lucide.min.js"></script>
 <script defer src="../vendor/jspdf.umd.min.js"></script>
+<script defer src="../progress.js"></script>
 <script defer src="app.js"></script>
 </head>
-<body><div style="background:#172331;color:white;text-align:center;padding:8px">Demo local · Solo datos ficticios · <a style="color:white;text-decoration:underline" href="../">Volver al portal ULEAM</a></div>
+<body><div class="demobar">Demostración con datos ficticios. <a href="../">Volver al portal</a></div>
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<div id="app"></div>
+<div id="app"><div class="publicbar"><div class="wrap between"><span class="brand">ULEAM</span><i class="sk button"></i></div></div>
+<div class="wrap pad stack" role="status"><span class="sr">Cargando</span><i class="sk title"></i><i class="sk line short"></i><div class="split"><div class="paper stack"><i class="sk line"></i><i class="sk block"></i></div><div class="paper stack"><i class="sk line"></i><i class="sk line short"></i><i class="sk button"></i></div></div></div></div>
 <div role="status" id="toast"></div>
+<div role="status" id="resultado" class="sr"></div>
 <dialog aria-labelledby="dialog-title"></dialog>
 <noscript>Activa JavaScript para usar la plataforma.</noscript>
 </body></html>

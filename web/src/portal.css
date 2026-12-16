@@ -1,12 +1,243 @@
-.publicbar .wrap {padding-block:12px}
-.publicbar .brand {flex-shrink:0}
-.steps>svg {color:var(--accent);width:32px;height:32px}
-.steps:hover {border-color:var(--red)}
-details p {padding-block:12px}
-@media(max-width:640px){
-  .publicbar .wrap {justify-content:center}
-  .publicbar nav {justify-content:center;gap:12px}
-  .publicbar .navlink {padding-inline:0}
-  .hero .search button {width:100%}
-  .option {overflow-wrap:anywhere}
+/* Portada. El resto del sistema visual está en public/styles.css. */
+.landing h2{font-size:clamp(40px,5.4vw,80px);line-height:.98}
+.landing h3{font-size:clamp(26px,2.4vw,36px)}
+.landing section{position:relative}
+/* 1cqi es el 1 % del ancho real, sin la barra de desplazamiento */
+.landing{container-type:inline-size;--gutter:max(24px,(100cqi - 1240px)/2)}
+.photo{display:block;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;transition:opacity .4s var(--ease),filter .5s var(--ease),transform .8s var(--ease)}
+.photo.sk img{opacity:0}
+
+/* Portada principal: foto en blanco y negro, el puntero la ilumina en color */
+.hero{--x:74%;--y:42%;--px:0;--py:0;display:grid;grid-template:1fr auto/minmax(0,1fr);min-height:calc(100dvh - 73px);overflow:hidden;background:var(--black)}
+.stage{position:absolute;inset:0 0 0 auto;width:74%;mask-image:linear-gradient(90deg,transparent 8%,#0004 40%,#000 60%)}
+.stage img{position:absolute;inset:-3%;width:106%;max-width:none;height:106%;object-fit:cover;object-position:100% 30%;transform:translate(calc(var(--px)*-22px),calc(var(--py)*-14px));transition:transform .6s var(--ease)}
+.heroPic{filter:grayscale(1) contrast(1.12) brightness(.78)}
+/* .stage ocupa el 74 % derecho: se convierte la posición del puntero a su propio ancho */
+.lit{mask-image:radial-gradient(circle clamp(140px,17vw,280px) at max(56%,calc((var(--x) - 26%)/.74)) var(--y),#000 25%,transparent)}
+.pitch{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(10px,2.2dvh,20px);padding-block:clamp(12px,3dvh,28px)}
+.hero h1{font-size:clamp(56px,min(10.4vw,16.5dvh),164px);line-height:.88;letter-spacing:-.015em;transform:translate(calc(var(--px)*10px),calc(var(--py)*6px));transition:transform .6s var(--ease)}
+.line{display:block}
+.line+.line{color:var(--red-hot)}
+.word{display:inline-block;white-space:nowrap}
+/* Cada letra cae en su turno y deja el cursor un instante a su lado */
+.letter{--turn:calc(.35s + var(--n)*75ms);position:relative;display:inline-block;animation:stamp .4s var(--ease) var(--turn) both}
+.letter::after{content:"";position:absolute;left:100%;bottom:.1em;width:.07em;height:.74em;background:var(--red-hot);opacity:0;animation:caret 75ms linear var(--turn)}
+.line:last-child .word:last-child .letter:last-child::after{animation:caret .6s steps(1) var(--turn) 4}
+@keyframes stamp{from{opacity:0;transform:translateY(-.28em) scaleY(1.3)}}
+@keyframes caret{0%,60%{opacity:1}61%,to{opacity:0}}
+.pitch>p{font-size:clamp(17px,1.35vw,20px);color:var(--text);max-width:40ch}
+.pitch .search{width:min(720px,100%)}
+.pitch .actions{gap:4px 28px}
+
+/* Cartelera: afiches que suben sobre la foto al pasar el mouse */
+.board-strip{z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr);background:linear-gradient(0deg,var(--black) 60%,transparent)}
+.plate{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:14px;margin-block:16px 20px;padding:20px 24px 14px var(--gutter);background:var(--red);box-shadow:24px 0 32px 8px var(--black)}
+.landing .plate h2{font-size:30px;max-width:8ch}
+.plate .row{gap:6px;flex-wrap:nowrap}
+.plate button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff73;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.plate button:hover{background:#fff;color:var(--red)}
+.strip-view{overflow-x:clip;overflow-y:visible;padding-block:16px 20px;touch-action:pan-y;cursor:grab;user-select:none}
+.strip-view.dragging{cursor:grabbing}
+.strip-view.dragging .slip{pointer-events:none}
+.strip-track{display:flex;width:max-content;animation:belt 128s linear infinite}
+@keyframes belt{to{transform:translateX(-50%)}}
+.strip-view:is(:hover,.dragging) .strip-track,.paused .strip-track{animation-play-state:paused}
+/* Con el teclado la cinta vuelve al inicio, donde están los enlaces que reciben el foco */
+.strip-view:has(:focus-visible) .strip-track{animation:none}
+.slip{position:relative;flex:none;width:320px;height:172px;margin-right:16px;transition:transform .5s var(--ease)}
+.slip:nth-child(odd){transform:rotate(-1deg)}
+.slip:nth-child(even){transform:rotate(.8deg) translateY(4px)}
+.poster{--rise:92px;position:absolute;inset:auto 0 0;height:calc(100% + var(--rise));overflow:hidden;background:var(--coal);clip-path:inset(var(--rise) 0 0 0);transition:clip-path .5s var(--ease)}
+.poster .photo{position:absolute;inset:0;transform:translateY(64px);transition:transform .6s var(--ease)}
+.poster img{filter:grayscale(1) contrast(1.05) brightness(1.35);object-position:62% 50%}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0b0cf2 10%,#0b0b0c99 34%,transparent 62%)}
+/* Clavo que sujeta cada afiche */
+.slip::after{content:"";position:absolute;top:8px;left:50%;width:8px;height:8px;background:var(--red);transition:transform .5s var(--ease)}
+.caption{position:absolute;z-index:1;inset:auto 18px 16px;display:grid;gap:4px;font-size:14px;color:var(--text);transform:translateY(44px);transition:transform .5s var(--ease)}
+.caption strong{font:700 25px/1.05 var(--display);color:#fff}
+.more{display:flex;align-items:center;gap:12px;height:40px;opacity:0;transition:opacity .3s var(--ease)}
+.more b{padding:5px 10px;background:var(--red);font:700 21px/1 var(--display)}
+.more svg{margin-left:auto}
+.slip:is(:hover,:focus-visible){z-index:1;transform:none}
+.slip:is(:hover,:focus-visible) .poster{clip-path:inset(0)}
+.slip:is(:hover,:focus-visible) img{filter:none;transform:scale(1.05)}
+.slip:is(:hover,:focus-visible) :is(.caption,.photo){transform:none}
+.slip:is(:hover,:focus-visible) .more{opacity:1}
+.slip:is(:hover,:focus-visible)::after{transform:translateY(-92px)}
+
+/* Dos entradas */
+.doors{display:grid;grid-template-columns:7fr 5fr;gap:24px;padding-block:160px 180px}
+.doors>h2{grid-column:1/-1;max-width:14ch;margin-bottom:24px}
+.door{position:relative;display:flex;align-items:flex-end;min-height:560px;padding:40px;overflow:hidden;border:1px solid var(--line)}
+.door .stack{position:relative}
+.door p{color:#fff;max-width:40ch}
+.landing .door h3{font-size:clamp(48px,5.6vw,84px);line-height:.92;max-width:6ch}
+.door.talent::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--black) 12%,transparent 75%)}
+.door.talent .stack{z-index:1}
+.door.talent img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover;object-position:46% 50%;filter:grayscale(1) contrast(1.15) brightness(.9);transition:filter .6s var(--ease)}
+.door.talent:hover img{filter:none}
+.door.hire{background:var(--red);border-color:var(--red);margin-top:96px;margin-bottom:-96px}
+.door.hire .btn,.cta .btn:not(.secondary){background:#fff;color:var(--black)}
+.door.hire .btn::after,.cta .btn:not(.secondary)::after{border-color:var(--black)}
+.door.hire .btn:hover,.cta .btn:not(.secondary):hover{background:var(--black);color:#fff}
+.door.hire .btn:hover::after,.cta .btn:not(.secondary):hover::after{border-color:#fff}
+
+/* Tres pasos. Sin animación ligada al scroll son tres tableros que se apilan con position:sticky. */
+.path{padding-block:120px}
+.path .wrap{display:grid;grid-template-columns:5fr 7fr;gap:24px 64px;align-items:start}
+.path h2{max-width:10ch}
+.path ol{list-style:none;padding:0;display:grid;gap:24px}
+.path li{display:grid;grid-template-columns:1fr auto;gap:32px;min-height:340px;padding:22px 32px 32px;background:var(--coal);border:1px solid var(--edge);overflow:hidden}
+.path h3{padding-bottom:20px}
+.path li b{align-self:end;font:700 clamp(180px,20vw,300px)/.75 var(--display);color:var(--red)}
+.path p{font-size:17px}
+
+/* En pantallas bajas, o con mucho zoom, los tableros no se pegan: taparían el texto */
+@media (min-height:600px){
+  .path h2{position:sticky;top:120px}
+  .path li{position:sticky;top:calc(96px + var(--i)*76px)}
+}
+
+/* Áreas */
+.areas{padding-block:80px 40px}
+.areas h2{margin-bottom:56px}
+.areas ul{list-style:none;padding:0;border-bottom:1px solid var(--line)}
+.areas li{position:relative;border-top:1px solid var(--line);--tx:0;--ty:0}
+.areas li>button{position:relative;display:block;width:100%;font:700 clamp(40px,5.6vw,84px)/1 var(--display);color:var(--muted);isolation:isolate;overflow:hidden;transition:color .3s var(--ease)}
+.areas li>button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:scaleY(0);transform-origin:bottom;transition:transform .4s var(--ease)}
+.areas button .wrap{display:flex;align-items:center;gap:28px;padding-block:28px;transition:transform .4s var(--ease)}
+.areas button svg{width:.62em;height:.62em;stroke-width:1.6}
+.areas button svg:last-child{margin-left:auto;transition:transform .4s var(--ease)}
+.areas .open>button{color:#fff}
+.areas .open>button::before{transform:none}
+.areas .open>button svg:last-child{transform:rotate(45deg)}
+.areacard article{background:var(--coal);border:1px solid #fff}
+.areacard .photo{aspect-ratio:16/9}
+.areacard .stack{padding:20px 22px 22px}
+.areacard .btn{margin-top:8px}
+@media (min-width:981px){
+  .areas .open>button .wrap{transform:translateX(16px)}
+  .areacard{position:absolute;z-index:3;top:50%;right:calc(var(--gutter) + 88px);width:392px;translate:0 -50%;perspective:900px;visibility:hidden;transition:visibility 0s .3s}
+  .areacard article{clip-path:inset(50% 0 50% 0);transform:translate(calc(var(--tx)*36px),calc(var(--ty)*20px)) rotateY(calc(var(--tx)*14deg)) rotateX(calc(var(--ty)*-10deg));transition:clip-path .3s var(--ease),transform .4s var(--ease)}
+  .areacard img{scale:1.18;transition:scale .9s var(--ease),opacity .4s var(--ease)}
+  .areas .open{z-index:4}
+  .areas .open .areacard{visibility:visible;transition-delay:0s}
+  .areas .open article{clip-path:inset(0);transition-duration:.5s,.4s}
+  .areas .open img{scale:1}
+}
+/* Pantalla angosta: la tarjeta se abre debajo de su fila */
+@media (max-width:980px){
+  .areacard{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s var(--ease),visibility 0s .45s}
+  .areacard>div{overflow:hidden}
+  .areacard article{margin:16px}
+  .areas .open .areacard{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+}
+
+/* Verificación */
+.trust{display:grid;grid-template-columns:5fr 6fr;margin-block:160px;background:var(--green)}
+.trust>*{padding:clamp(28px,4.4vw,64px)}
+.trust p{color:#fff}
+.trust h2{font-size:clamp(38px,4.2vw,62px)}
+.trust ul{list-style:none;display:grid;align-content:center}
+.trust li{display:flex;gap:20px;padding-block:24px;border-bottom:1px solid #ffffff4d}
+.trust li:last-child{border:0}
+.trust li>svg{width:30px;height:30px;stroke-width:3}
+.trust li p{margin-top:6px}
+
+/* Preguntas */
+.faq{display:grid;grid-template-columns:5fr 7fr;gap:24px 64px;align-items:start;padding-bottom:160px}
+.faq h2{max-width:9ch}
+.faq summary{font-size:19px;padding-block:20px}
+
+/* Cierre: cada línea entra por un lado */
+.cta{display:grid;align-items:center;min-height:min(860px,100dvh);padding-block:96px;overflow:hidden;background:var(--red)}
+.cta h2{font-size:clamp(46px,12.2vw,196px);line-height:.88}
+.cta h2 span{display:block;white-space:nowrap;width:max-content}
+.cta h2 span:nth-child(2){margin-left:auto}
+.cta .actions{margin-top:24px}
+.cta .secondary{box-shadow:inset 0 0 0 1px #fff}
+.cta .secondary:hover{background:#a80f26}
+.footgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px 24px}
+.landing .footgrid h2{font:650 15px/1.4 Inter,Arial,sans-serif}
+.footgrid small{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px}
+
+/* Movimiento vertical ligado al scroll.
+   ponytail: solo CSS; un navegador sin scroll-driven animations ve la página quieta y completa. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .stage{animation:sink linear both;animation-timeline:scroll();animation-range:0 100vh}
+    .pitch{animation:climb linear both;animation-timeline:scroll();animation-range:0 100vh}
+    .drift{animation:drift linear both;animation-timeline:view()}
+    .doors>h2,.areas>h2,.trust,.faq>h2,.faq>div{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    .cta{view-timeline:--cierre block}
+    .cta h2 span{animation:from-right linear both;animation-timeline:--cierre;animation-range:cover 10% cover 34%}
+    .cta h2 span:nth-child(2){animation-name:from-left;animation-range:cover 17% cover 42%}
+    .cta h2 span:nth-child(3){animation-range:cover 24% cover 49%}
+  }
+  @media (prefers-reduced-motion:no-preference) and (min-width:981px){
+    .door.hire{animation:float linear both;animation-timeline:view()}
+  }
+  /* Los pasos se fijan en pantalla: el fondo no se mueve hasta que el tercer tablero llega a su lugar,
+     y se queda ahí un tramo más antes de soltar la sección. */
+  @media (prefers-reduced-motion:no-preference) and (min-height:600px){
+    .path{view-timeline:--pasos block;height:340dvh;padding:0}
+    .path .pin{position:sticky;top:73px;display:grid;align-items:center;height:calc(100dvh - 73px);overflow:clip}
+    .path .wrap{align-items:center}
+    .path h2{position:static}
+    .path ol{--tall:min(340px,100dvh - 73px - 2*76px - 48px);display:block;position:relative;height:calc(2*76px + var(--tall))}
+    .path li{position:absolute;inset:calc(var(--i)*76px) 0 auto;height:var(--tall);min-height:0}
+    .path li:nth-child(n+2){animation:land linear both;animation-timeline:--pasos;animation-range:contain 4% contain 36%}
+    .path li:nth-child(3){animation-range:contain 40% contain 74%}
+  }
+}
+@keyframes sink{to{translate:0 22%}}
+@keyframes climb{to{translate:0 -14%}}
+@keyframes drift{from{translate:0 -9%}to{translate:0 9%}}
+@keyframes float{from{translate:0 90px}to{translate:0 -90px}}
+@keyframes arrive{from{translate:0 56px}}
+@keyframes land{from{transform:translateY(100dvh)}}
+@keyframes from-right{from{transform:translateX(100cqi)}}
+@keyframes from-left{from{transform:translateX(-100cqi)}}
+
+@media (min-width:761px) and (max-width:1180px){
+  .stage{width:62%;mask-image:linear-gradient(90deg,transparent 10%,#0005 48%,#000 74%)}
+  .lit{mask-image:radial-gradient(circle 160px at max(74%,calc((var(--x) - 38%)/.62)) var(--y),#000 25%,transparent)}
+  .pitch>p{max-width:34ch}
+}
+@media (max-width:980px){
+  .doors,.path .wrap,.trust,.faq{grid-template-columns:minmax(0,1fr)}
+  .doors{padding-block:96px 72px}
+  .door{min-height:440px;padding:28px}
+  .door.hire{margin-block:0;min-height:320px}
+  .path .wrap{gap:28px}
+  .path li{padding:18px 20px 24px;gap:16px}
+  .path li b{font-size:clamp(110px,22dvh,180px)}
+  .trust{margin-block:96px}
+  .faq{padding-bottom:96px}
+}
+@media (max-width:760px){
+  .stage{width:100%;height:min(54%,400px);mask-image:linear-gradient(0deg,transparent 20%,#0002 46%,#000 82%)}
+  .stage img{object-position:88% 0}
+  .lit{mask-image:radial-gradient(circle 110px at 70% 30%,#000 25%,transparent)}
+  .hero h1{font-size:clamp(54px,18vw,92px);text-shadow:0 0 14px var(--black),0 0 36px var(--black)}
+  .pitch{justify-content:flex-end;padding-block:clamp(72px,20dvh,210px) 16px;gap:14px}
+  .pitch .actions{gap:0 20px}
+  .pitch .search{flex-wrap:nowrap}
+  .pitch .search label{border:0;flex-basis:0}
+  .pitch .search .btn{flex:none}
+  .board-strip{grid-template-columns:minmax(0,1fr)}
+  .plate{flex-direction:row;align-items:center;margin:0;padding:10px 16px;box-shadow:none}
+  .landing .plate h2{font-size:23px;max-width:none}
+  .slip{width:256px;height:150px;margin-right:12px}
+  .cta{min-height:0;padding-block:104px}
+  .cta h2{font-size:14.6cqi}
+  .footgrid{grid-template-columns:1fr 1fr}
+  .footgrid>div{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  .strip-track,.letter,.letter::after{animation:none!important}
+  .slip[aria-hidden],.plate button:nth-child(2){display:none}
+  .strip-view{overflow-x:auto;overflow-y:hidden}
+  .stage img,.hero h1{transform:none}
 }

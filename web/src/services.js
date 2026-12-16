@@ -17,24 +17,48 @@ export async function account(session) {
   return { id, role:profile.role, email: session.user.email, name:session.user.user_metadata?.name || session.user.email }
 }
 
-export async function register(email,password,role,name) {
-  const data = unwrap(await client.auth.signUp({email,password, options:{data:{role,name}}}))
-  if (!data.session) throw Error('Revisa el correo e inicia sesión para completar el registro.')
-  return data.session
+const signUpErrors = {
+  user_already_exists:'Ya hay una cuenta con este correo. Inicia sesión o usa otro.',
+  email_exists:'Ya hay una cuenta con este correo. Inicia sesión o usa otro.',
+  email_address_invalid:'Revisa el correo electrónico.',
+  weak_password:'Elige una contraseña más segura.',
+  over_request_rate_limit:'Hay demasiados intentos. Espera unos minutos.',
+  over_email_send_rate_limit:'Hay demasiados intentos. Espera unos minutos.'
+}
+// La sesión nueva avisa al portal antes de que se guarden los consentimientos.
+// missingConsents espera esta promesa para no volver a pedir lo que ya se aceptó.
+let registering = Promise.resolve()
+export function register(...data) {
+  const result = signUp(...data)
+  registering = result.catch(()=>{})
+  return result
+}
+// Devuelve false si falta confirmar el correo.
+async function signUp(email,password,role,name) {
+  const {data,error} = await client.auth.signUp({email,password, options:{data:{role,name}}})
+  if (error) throw Object.assign(Error(signUpErrors[error.code] || 'No se pudo crear la cuenta. Revisa la conexión y vuelve a intentarlo.'),{code:error.code})
+  if (!data.session) return false
+  // Si falla, el portal pide los consentimientos al entrar.
+  await saveConsents(data.session.user.id,['terminos','privacidad']).catch(()=>{})
+  return true
+}
+
+async function saveConsents(id,docs) {
+  if (docs.length) unwrap(await client.from('consents').insert(docs.map(documento=>({user_id:id,documento,version}))))
 }
 
 export async function missingConsents(id) {
+  await registering
   const rows = unwrap(await client.from('consents').select('documento').eq('user_id',id).eq('version',version))
   return ['terminos','privacidad'].filter(d=>!rows.some(r=>r.documento===d))
 }
 
 export async function accept(id) {
-  const docs = await missingConsents(id)
-  if (docs.length) unwrap(await client.from('consents').insert(docs.map(documento=>({user_id:id,documento,version}))))
+  await saveConsents(id,await missingConsents(id))
 }
 
 export async function listCompanies() {
-  return unwrap(await client.from('companies').select('id,status').order('id'))
+  return unwrap(await client.from('companies').select('id,status,legal_name,ruc').order('created_at'))
 }
 
 export async function health() {
@@ -65,7 +89,7 @@ export async function upload(profile,file,kind) {
   unwrap(await storage(profile).upload(profile.id+'/'+filename,file,{upsert:profile.role==='empresa'}))
 }
 export async function files(profile) {
-  return unwrap(await storage(profile).list(profile.id)).filter(f=>f.name.endsWith('.pdf'))
+  return unwrap(await storage(profile).list(profile.id,{sortBy:{column:'created_at',order:'asc'}})).filter(f=>f.name.endsWith('.pdf'))
 }
 export async function download(profile,name) {
   const blob=unwrap(await storage(profile).download(profile.id+'/'+name))
