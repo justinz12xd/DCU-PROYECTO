@@ -1,0 +1,12 @@
+.publicbar .wrap {padding-block:12px}
+.publicbar .brand {flex-shrink:0}
+.steps>svg {color:var(--accent);width:32px;height:32px}
+.steps:hover {border-color:var(--red)}
+details p {padding-block:12px}
+@media(max-width:640px){
+  .publicbar .wrap {justify-content:center}
+  .publicbar nav {justify-content:center;gap:12px}
+  .publicbar .navlink {padding-inline:0}
+  .hero .search button {width:100%}
+  .option {overflow-wrap:anywhere}
+}
