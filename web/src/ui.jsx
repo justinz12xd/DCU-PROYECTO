@@ -1,11 +1,29 @@
 import React from 'react'
 import {flushSync} from 'react-dom'
 
+// Algunos navegadores exponen startViewTransition y nunca llaman la actualización.
+// Tras el primer fallo, los cambios siguientes van directos.
+let viewTransitionsReliable=true
+
 // Cambia de pantalla con una transición de vista. Sin soporte, o si la persona pide menos movimiento, el cambio es directo.
 export function morph(update){
-  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return update()
-  const view=document.startViewTransition(()=>flushSync(update))
-  view.ready.catch(()=>{});view.finished.catch(()=>{})
+  if(!viewTransitionsReliable||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return update()
+  let applied=false,giveUp=0
+  const apply=()=>{
+    if(applied)return
+    applied=true
+    clearTimeout(giveUp)
+    flushSync(update)
+  }
+  giveUp=setTimeout(()=>{viewTransitionsReliable=false;apply()},300)
+  try{
+    const view=document.startViewTransition(apply)
+    view.ready.catch(()=>{})
+    view.finished.catch(()=>{if(!applied){viewTransitionsReliable=false;apply()}})
+  }catch{
+    viewTransitionsReliable=false
+    apply()
+  }
 }
 
 // public/progress.js la actualiza al escribir.

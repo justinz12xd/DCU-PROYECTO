@@ -260,9 +260,19 @@ case 'approve':return modal('¿Aprobar la empresa?',`<p>${esc(u.name)} podrá pu
 document.addEventListener('input',e=>{if(e.target.name==='pass')$$('[data-rule]').forEach((li,i)=>{let ok=passRules[i][1].test(e.target.value);li.classList.toggle('ok',ok);li.lastChild.hidden=!ok})})
 document.addEventListener('change',e=>{let f=e.target.form;if(e.target.matches('select')&&['search','table'].includes(f?.dataset.form))f.requestSubmit()})
 // Cambiar de pantalla lleva una transición de vista; sin soporte, o con menos movimiento, es directo.
+// Si el navegador no ejecuta la actualización, se pinta igual y las siguientes van sin animación.
+let viewTransitionsReliable=true
 window.addEventListener('hashchange',()=>{
-if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return render()
-let view=document.startViewTransition(render);view.ready.catch(()=>{});view.finished.catch(()=>{})})
+if(!viewTransitionsReliable||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return render()
+let applied=false,giveUp=0
+const apply=()=>{if(applied)return;applied=true;clearTimeout(giveUp);render()}
+giveUp=setTimeout(()=>{viewTransitionsReliable=false;apply()},300)
+try{
+const view=document.startViewTransition(apply)
+view.ready.catch(()=>{})
+view.finished.catch(()=>{if(!applied){viewTransitionsReliable=false;apply()}})
+}catch{viewTransitionsReliable=false;apply()}
+})
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){db=JSON.parse(e.newValue);render()}})
 render()
 
