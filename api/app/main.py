@@ -7,7 +7,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.config import load_settings
-from app.supabase_gateway import HttpSupabaseGateway, SupabaseGateway, SupabaseUnavailable
+from app.f4 import create_f4_router
+from app.f4_gateway import HttpF4Gateway
+from app.supabase_gateway import SupabaseGateway, SupabaseUnavailable
 
 CompanyStatus = Literal["Pendiente", "Aprobada", "Rechazada"]
 
@@ -25,13 +27,13 @@ def create_app(gateway: SupabaseGateway, origins: tuple[str, ...]) -> FastAPI:
     app = FastAPI(
         title="API Plataforma de Empleo ULEAM",
         version="0.9.0",
-        summary="Salud de la cadena y estado de empresas. El resto de F4 lo agrega Jeremy.",
+        summary="Salud de la cadena, estado de empresas y F4: vacantes, ATS, métricas y moderación.",
     )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(origins),
         allow_credentials=True,
-        allow_methods=["GET", "PATCH", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -84,6 +86,8 @@ def create_app(gateway: SupabaseGateway, origins: tuple[str, ...]) -> FastAPI:
             raise HTTPException(status_code=404, detail="No existe una empresa con ese id.")
         return CompanyStatusResult(id=UUID(updated["id"]), status=as_company_status(updated["status"]))
 
+    app.include_router(create_f4_router(gateway))
+
     return app
 
 
@@ -107,4 +111,4 @@ def as_company_status(value: str) -> CompanyStatus:
 
 
 settings = load_settings()
-app = create_app(HttpSupabaseGateway(settings), settings.allowed_origins)
+app = create_app(HttpF4Gateway(settings), settings.allowed_origins)
