@@ -62,7 +62,7 @@ function Board(){
     if(drag.current?.moved)glide(Math.max(-600,Math.min(600,drag.current.speed*260)))
     setTimeout(()=>{drag.current=null})
   }
-  return <section className={paused?'board-strip paused':'board-strip'} aria-label="Ofertas de prueba">
+  return <section className={paused?'board-strip paused':'board-strip'} data-tour="cartelera" aria-label="Ofertas de prueba">
     <div className="plate"><h2>Cartelera de prueba</h2><div className="row">
       <button type="button" aria-label="Oferta anterior" onClick={()=>glide(-336)}><ArrowLeft/></button>
       <button type="button" aria-label={paused?'Reanudar':'Pausar'} onClick={()=>pause(!paused)}>{paused?<Play/>:<Pause/>}</button>
@@ -98,10 +98,10 @@ export function Landing(){
   return <div className="landing">
     <section className="hero" id="inicio" onPointerMove={light}>
       <div className="stage"><img className="heroPic" src="/campus.webp" width="1536" height="864" fetchPriority="high" alt="Dos jóvenes profesionales conversan mientras caminan por el campus"/><img className="lit" src="/campus.webp" width="1536" height="864" alt=""/></div>
-      <div className="wrap pitch">
+      <div className="wrap pitch" data-tour="portada">
         <Typed lines={['Tu talento.','Tu futuro.']}/>
         <p>Encuentra tu primera oportunidad o da el siguiente paso profesional junto a la comunidad ULEAM.</p>
-        <form className="search" role="search" onSubmit={e=>{e.preventDefault();location.href=demo+(query.trim()?'#area/'+encodeURIComponent(query.trim()):'#jobs')}}>
+        <form className="search" role="search" data-tour="buscador" onSubmit={e=>{e.preventDefault();location.href=demo+(query.trim()?'#area/'+encodeURIComponent(query.trim()):'#jobs')}}>
           <label><Search/><input aria-label="Buscar en las ofertas de prueba" placeholder="Cargo, empresa o habilidad" value={query} onChange={e=>set(e.target.value)}/></label>
           <button className="btn">Buscar</button>
         </form>
@@ -110,7 +110,7 @@ export function Landing(){
       <Board/>
     </section>
 
-    <section className="wrap doors">
+    <section className="wrap doors" data-tour="entradas">
       <h2>Dos entradas al mismo campus.</h2>
       <article className="door talent"><img className="drift" src="/campus.webp" width="1536" height="864" loading="lazy" alt=""/><div className="stack"><h3>Busco trabajo</h3><p>Estudiantes y graduados organizan sus certificados, generan su hoja de vida y postulan en un solo lugar.</p><a className="btn" href="#registro">Crear cuenta<ArrowRight/></a></div></article>
       <article className="door hire"><div className="stack"><h3>Busco talento</h3><p>Verifica tu empresa, publica vacantes y mueve cada candidatura por un tablero claro.</p><a className="btn" href="#empresa">Registrar empresa<ArrowRight/></a></div></article>
@@ -130,7 +130,7 @@ export function Landing(){
 
     <section className="wrap faq" id="preguntas"><h2>Preguntas frecuentes</h2><div>{questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
 
-    <section className="cta"><div className="wrap stack"><h2>{['Tu primer ','trabajo puede ','empezar hoy.'].map(line=><span key={line}>{line}</span>)}</h2><div className="actions"><a className="btn" href="#registro">Crear cuenta<ArrowRight/></a><a className="btn secondary" href={demo}>Entrar a la demo</a></div></div></section>
+    <section className="cta" data-tour="empezar"><div className="wrap stack"><h2>{['Tu primer ','trabajo puede ','empezar hoy.'].map(line=><span key={line}>{line}</span>)}</h2><div className="actions"><a className="btn" href="#registro">Crear cuenta<ArrowRight/></a><a className="btn secondary" href={demo}>Entrar a la demo</a></div></div></section>
 
     <footer className="foot"><div className="wrap footgrid">
       <div className="stack tight"><a href="#inicio" className="brand">ULEAM<span>Empleo y Centro<br/>de Negocios</span></a><p>Universidad Laica Eloy Alfaro de Manabí<br/>Manta, Ecuador</p></div>

@@ -308,6 +308,15 @@ details>p,details>div{padding-bottom:18px}
 dialog{color:inherit;width:min(520px,100% - 32px);max-height:88dvh;border-color:var(--edge)}
 dialog::backdrop{background:#000000b8}
 dialog[open]{animation:rise .3s var(--ease)}
+/* El foco deja ver el módulo y la explicación queda pegada a ese recuadro. */
+.tour-shade{position:fixed;z-index:70;background:#000000b0}
+.tour-ring{position:fixed;z-index:71;pointer-events:none;outline:2px solid #fff}
+.tour-card{position:fixed;z-index:72;width:min(420px,calc(100vw - 32px));max-height:min(42dvh,280px);margin:0;overflow:auto;background:var(--coal);border:1px solid var(--edge);padding:16px 18px}
+.tour-card h2,.tour-card p{max-width:none}
+.tour-card h2{font-size:26px}
+@media (max-width:760px){
+  .publicbar>.wrap,.publicbar .actions{flex-wrap:wrap}
+}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 #toast:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:var(--z-toast);width:max-content;max-width:calc(100% - 32px);padding:14px 20px;background:#fff;color:var(--black);font-weight:600}
 .menu{display:flex;flex-direction:column;align-items:stretch;max-height:72dvh;overflow:auto}

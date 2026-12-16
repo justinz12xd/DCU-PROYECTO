@@ -18,7 +18,7 @@ return {users,jobs,apps,logs:['Mar Abierto solicitó verificación','Costa Lab p
 }
 let db=JSON.parse(localStorage.getItem(key)||'null')||seed(),me,path,id,part,filters={},draft={},next='',timer,tableState={},selected=0
 const guideKey='uleam.demo.guia'
-let guideSeen={},guideStep=0,offerGuide=false
+let guideSeen={},guideStep=0,offerGuide=false,touring=false
 try{guideSeen=JSON.parse(localStorage.getItem(guideKey)||'{}')}catch{}
 function rememberGuide(role){guideSeen[role]=true;try{localStorage.setItem(guideKey,JSON.stringify(guideSeen))}catch{}}
 const user=n=>db.users[n],job=n=>db.jobs[n],mine=()=>db.jobs.filter(j=>j.owner===me.id),received=()=>db.apps.filter(a=>job(a.job).owner===me.id),live=j=>j.status==='Activa'&&user(j.owner).status==='Aprobada'&&!user(j.owner).blocked
@@ -55,7 +55,8 @@ const entries=()=>menu[me?.role||'P'].filter(([r])=>!pendingCompany()||r==='comp
 const nav=()=>entries().map(([r,t,i])=>{let on=r===section();return `<a class="navlink${on?' active':''}" href="#${r}" ${on?'aria-current="page"':''}>${icon(i)}${t}</a>`}).join('')
 const back=()=>{let up=entries().find(([r])=>r===parents[path]);return up?link('Volver a '+up[1].toLowerCase(),up[0],'arrow-left'):''}
 const loginActions=()=>actions(link('Crear cuenta','register'),link('Elegir rol','login','','btn'))
-const who=()=>`<div class="who row">${avatar(me)}<div class="grow"><b>${esc(me.name)}</b><br><small>${esc(me.kind)}</small></div></div>${btn('Tutorial','guide','graduation-cap','navlink')}${link('Ayuda','help','circle-help','navlink')}${btn('Cerrar sesión','logout','log-out','navlink')}`
+const who=()=>`<div class="who row">${avatar(me)}<div class="grow"><b>${esc(me.name)}</b><br><small>${esc(me.kind)}</small></div></div>${link('Ayuda','help','circle-help','navlink')}${btn('Cerrar sesión','logout','log-out','navlink')}`
+const tourBtn=()=>btn('Iniciar tour','guide','','btn secondary')
 const menuBtn=btn('Menú','menu','menu','mobile btn secondary')
 const publicHeader=()=>`<header class="publicbar"><div class="wrap between">${brand()}<nav class="desktop" aria-label="Principal">${nav()}</nav><div class="desktop">${loginActions()}</div>${menuBtn}</div></header>`
 const unique=k=>['Todas',...new Set(db.jobs.filter(live).flatMap(j=>k==='skills'?j[k].split(',').map(x=>x.trim()):j[k]))]
@@ -167,9 +168,10 @@ if(path==='area'||path==='companyjobs'){filters={q:path==='area'?decodeURICompon
 if(path==='jobs'&&!me&&next.startsWith('apply/'))next='';if(!me&&path==='apply'){next='apply/'+id;return go('login')}
 if(me&&['login','register','documents','verify','recover'].includes(path))return go('home')
 let html=page(),start=path==='home'||path==='login'
-$('#app').innerHTML=me?`<div class="account ${me.role==='A'?'admin':me.role==='E'?'company':'candidate'}"><aside class="sidebar stack">${brand()}<span class="eyebrow">${roles[me.role]}</span><nav class="stack tight" aria-label="Principal">${nav()}</nav>${who()}</aside><div class="publicbar mobile"><div class="wrap between">${brand()}${menuBtn}</div></div><main tabindex="-1" id="contenido"><div class="stack">${back()}${html}</div></main></div>`:publicHeader()+`<main tabindex="-1" id="contenido" class="${start?'':'wrap stack pad'}">${start?'':back()}${html}</main>`
+$('#app').innerHTML=me?`<div class="account ${me.role==='A'?'admin':me.role==='E'?'company':'candidate'}"><aside class="sidebar stack">${brand()}<span class="eyebrow">${roles[me.role]}</span>${tourBtn()}<nav class="stack tight" aria-label="Principal">${nav()}</nav>${who()}</aside><div class="publicbar mobile"><div class="wrap between">${brand()}${tourBtn()}${menuBtn}</div></div><main tabindex="-1" id="contenido"><div class="stack">${back()}${html}</div></main></div>`:publicHeader()+`<main tabindex="-1" id="contenido" class="${start?'':'wrap stack pad'}">${start?'':back()}${html}</main>`
 icons();document.title=($('h1')?.textContent||'Empleo')+' · ULEAM';$('#contenido').focus({preventScroll:true});window.scrollTo(0,0)
-if(offerGuide&&me){offerGuide=false;openGuide(0)}
+if(touring&&me)openGuide(guideStep)
+else if(offerGuide&&me){offerGuide=false;touring=true;openGuide(0)}
 }
 // Redibuja la misma pantalla sin perder el lugar: mantiene el scroll, devuelve el foco al control y anuncia el resultado.
 function redraw(){
@@ -178,7 +180,7 @@ render();scrollTo(0,y)
 let next=key&&$(key);(next&&!next.disabled?next:$('#contenido')).focus({preventScroll:true})
 $('#resultado').textContent=$('[data-count]')?.textContent||''}
 let confirmAction
-function modal(title,html,fn,yes='Confirmar'){confirmAction=fn;let d=$('dialog');d.innerHTML=`<div class="stack"><div class="between"><h2 id="dialog-title">${esc(title)}</h2>${btn('Cerrar','close','x','link')}</div>${html}${fn?actions(btn(yes,'yes'),btn('Cancelar','close','',secondary)):''}</div>`;icons();d.showModal()}
+function modal(title,html,fn,yes='Confirmar'){confirmAction=fn;let d=$('dialog');d.className='';d.innerHTML=`<div class="stack"><div class="between"><h2 id="dialog-title">${esc(title)}</h2>${btn('Cerrar','close','x','link')}</div>${html}${fn?actions(btn(yes,'yes'),btn('Cancelar','close','',secondary)):''}</div>`;icons();d.showModal()}
 const guideText={
 C:{home:'En el inicio ves las postulaciones activas, cuánto llevas del perfil y el próximo evento.',jobs:'Buscas ofertas de empresas verificadas, guardas las que te interesan y postulas.',saved:'Aquí quedan las ofertas que marcaste con el marcador.',apps:'Sigues cada postulación. Si hay entrevista, confirmas la asistencia.',profile:'Completas tus datos, añades certificados y armas la hoja de vida en PDF.',directory:'Consultas las empresas ya aprobadas y cuántas ofertas tienen activas.',events:'Te inscribes a ferias y talleres. La inscripción se guarda en este navegador.'},
 E:{home:'Ves vacantes activas, postulaciones por evaluar y entrevistas del día.',vacancies:'Creas una vacante, la editas, la pausas o la vuelves a mostrar.',ats:'Mueves cada candidatura entre Recibida, Entrevista y No seleccionada.',company:'Revisas el RUC, el nombramiento y si la empresa ya puede publicar.'},
@@ -190,16 +192,48 @@ const intro=me.role==='E'&&me.status!=='Aprobada'
 :'Cada paso es una sección de la barra de este perfil.'
 return [{title:'Perfil de '+roles[me.role],text:intro}].concat(entries().map(([to,title])=>({to,title,text:guideText[me.role][to]||'Abre esta sección desde la barra.'})))
 }
+function endGuide(){touring=false;$$('.tour-target').forEach(n=>n.classList.remove('tour-target'));$('#tour-root')?.remove()}
+function tourAnchor(current){
+const main=$('#contenido')
+if(!current?.to){const side=$('.sidebar');if(side&&side.getBoundingClientRect().width>40)return side}
+return main||document.querySelector(`nav a[href="#${current?.to}"]`)
+}
+function tourSpot(target,card){
+const raw=target.getBoundingClientRect(),ch=card?.offsetHeight||190,cw=card?.offsetWidth||Math.min(420,innerWidth-32),gap=12
+const left=Math.min(Math.max(16,raw.left),innerWidth-cw-16)
+const holeLeft=Math.max(8,raw.left),holeRight=Math.min(innerWidth-8,raw.right)
+let cardTop=raw.top-ch-gap,holeTop=Math.max(8,raw.top),holeBottom=Math.min(innerHeight-8,raw.bottom)
+if(cardTop<12){const below=Math.min(raw.bottom,innerHeight-8)+gap;cardTop=below+ch<=innerHeight-8?below:Math.max(12,innerHeight-ch-12)}
+if(cardTop<holeBottom&&cardTop+ch>holeTop){if(cardTop<=holeTop)holeTop=cardTop+ch+gap;else holeBottom=cardTop-gap}
+if(holeBottom<holeTop+48)holeBottom=Math.min(innerHeight-8,holeTop+48)
+return {cardTop,cardLeft:left,rect:{top:holeTop,left:holeLeft,width:Math.max(48,holeRight-holeLeft),height:Math.max(48,holeBottom-holeTop)}}
+}
+function paintTour(){
+const root=$('#tour-root'),current=guideSteps()[guideStep],target=tourAnchor(current),card=root?.querySelector('.tour-card')
+if(!root||!target||!card)return
+$$('.tour-target').forEach(n=>n.classList.remove('tour-target'));target.classList.add('tour-target')
+const box=tourSpot(target,card),r=box.rect,w=innerWidth,h=innerHeight
+const shades=[[0,0,w,r.top],[r.top,0,r.left,r.height],[r.top,r.left+r.width,Math.max(0,w-r.left-r.width),r.height],[r.top+r.height,0,w,Math.max(0,h-r.top-r.height)]]
+root.querySelectorAll('.tour-shade').forEach((el,i)=>{const [top,left,width,height]=shades[i];Object.assign(el.style,{top:top+'px',left:left+'px',width:width+'px',height:height+'px'})})
+const ring=root.querySelector('.tour-ring');Object.assign(ring.style,{top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px'})
+Object.assign(card.style,{top:box.cardTop+'px',left:box.cardLeft+'px',visibility:'visible'})
+}
+function moveGuide(delta){
+const steps=guideSteps(),i=Math.max(0,Math.min(guideStep+delta,steps.length-1))
+guideStep=i;touring=true
+const dest=steps[i].to
+if(dest&&path!==dest)return go(dest)
+openGuide(i)
+}
 function openGuide(step){
 if(!me)return
 const steps=guideSteps(),i=Math.max(0,Math.min(step??0,steps.length-1)),current=steps[i]
-guideStep=i
-confirmAction=null
-const d=$('dialog')
-d.innerHTML=`<div class="stack"><div class="between"><h2 id="dialog-title">${esc(current.title)}</h2>${btn('Cerrar','close','x','link')}</div><p class="eyebrow">Paso ${i+1} de ${steps.length}</p><p>${esc(current.text)}</p>${actions(i?btn('Anterior','guide:prev','','btn secondary'):'',current.to?link('Ir a '+current.title.toLowerCase(),current.to,'arrow-right','btn'):'',i<steps.length-1?btn('Siguiente','guide:next','arrow-right'):btn('Listo','guide:close','check'))}${btn('Cerrar tutorial','guide:close','','link')}</div>`
-icons()
-if(!d.open)d.showModal()
-rememberGuide(me.role)
+guideStep=i;touring=true;confirmAction=null
+const anchor=tourAnchor(current)
+if(anchor){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;scrollTo({top:Math.max(0,anchor.getBoundingClientRect().top+scrollY-Math.min(220,innerHeight*0.32)),behavior:reduce?'auto':'smooth'})}
+let root=$('#tour-root');if(!root){root=document.createElement('div');root.id='tour-root';document.body.appendChild(root)}
+root.innerHTML=`<div class="tour-shade"></div><div class="tour-shade"></div><div class="tour-shade"></div><div class="tour-shade"></div><div class="tour-ring"></div><div class="tour-card" role="dialog" aria-labelledby="dialog-title" style="visibility:hidden"><div class="stack"><div class="between"><h2 id="dialog-title" tabindex="-1">${esc(current.title)}</h2>${btn('Cerrar','guide:close','x','link')}</div><p>${esc(current.text)}</p><p class="eyebrow">${i+1} de ${steps.length}</p>${actions(i?btn('Anterior','guide:prev','arrow-left','btn secondary'):'',i<steps.length-1?btn('Siguiente','guide:next','arrow-right'):btn('Listo','guide:close','check'),btn('Cerrar tour','guide:close','','link'))}</div></div>`
+icons();paintTour();requestAnimationFrame(paintTour);$('#dialog-title')?.focus({preventScroll:true});rememberGuide(me.role)
 }
 function enter(n){if(user(n).blocked)return toast('La cuenta está suspendida.');offerGuide=!guideSeen[user(n).role];db.current=n;save();draft={};filters={};tableState={};let target=user(n).role==='C'&&next?next:'home';next='';go(target)}
 function update(msg,to,log=true){save(log?msg:null);toast(msg);go(to)}
@@ -260,10 +294,10 @@ case 'menu':return modal('Menú',`<nav class="menu">${nav()}${me?who():loginActi
 case 'close':return $('dialog').close()
 case 'yes':$('dialog').close();return confirmAction?.()
 case 'reset':return modal('¿Restablecer la demostración?','<p>Se perderán los cambios locales y las cuentas nuevas de este navegador.</p>',()=>{db=seed();draft={};next='';filters={};tableState={};guideSeen={};try{localStorage.removeItem(guideKey)}catch{}update('Demo restablecida','home',false)})
-case 'guide':if(arg==='next')return openGuide(guideStep+1);if(arg==='prev')return openGuide(guideStep-1);if(arg==='close')return $('dialog').close();return openGuide(0)
+case 'guide':if(arg==='next')return moveGuide(1);if(arg==='prev')return moveGuide(-1);if(arg==='close')return endGuide();guideStep=0;return openGuide(0)
 case 'demo':return enter(idx)
 case 'as':next='apply/'+idx;return enter(0)
-case 'logout':db.current=null;draft={};next='';filters={};tableState={};return update('Sesión cerrada','home',false)
+case 'logout':touring=false;db.current=null;draft={};next='';filters={};tableState={};return update('Sesión cerrada','home',false)
 case 'show':{let p=el.previousElementSibling,on=p.type==='password';p.type=on?'text':'password';el.setAttribute('aria-pressed',on);return}
 case 'sample':{let n=db.users.length,vals=path==='register'?{name:part==='E'?'Litoral '+n:'Ana Ríos',ced:'1300000005',ruc:'1390000010001',phone:'0990000000',url:'https://example.org',email:'prueba'+n+'@example.org',pass:demo,career:'Comunicación',level:part==='G'?'2026':'7'}:{title:'Diseño de servicios',description:'Investiga las necesidades de estudiantes y prueba prototipos.',salary:'850,00',city:'Manta',skills:'Figma, Investigación',start:'2026-12-15',end:'2027-01-15'};for(let [k,v] of Object.entries(vals)){let input=$('#f-'+k);if(input){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))}}return}
 case 'clear':filters={};return redraw()
@@ -290,6 +324,8 @@ document.addEventListener('change',e=>{let f=e.target.form;if(e.target.matches('
 // Cambiar de pantalla lleva una transición de vista; sin soporte, o con menos movimiento, es directo.
 // Si el navegador no ejecuta la actualización, se pinta igual y las siguientes van sin animación.
 let viewTransitionsReliable=true
+window.addEventListener('scroll',()=>{if(touring)paintTour()},true)
+window.addEventListener('resize',()=>{if(touring)paintTour()})
 window.addEventListener('hashchange',()=>{
 if(!viewTransitionsReliable||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return render()
 let applied=false,giveUp=0
