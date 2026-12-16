@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe 7. Plan de mejoras</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+<header class="cover">
+<p class="meta">Universidad Laica Eloy Alfaro de Manabí · IS-701 Diseño Centrado en el Usuario · 7.º A · 2026-2<br>Docente: A.S. Oscar González López, Mg.</p>
+<h1>Informe 7. Plan de mejoras</h1>
+<p class="meta">Priorizado a partir de la auditoría del informe 6 y de la pasada de interfaz del 15 de diciembre · Responsable: Cesar · 16 de diciembre de 2026</p>
+</header>
+
+<div class="note">
+<p>Tyronne agrega a esta tabla las filas que salgan de su informe 4 (heurística) y de su informe 5 (pruebas con usuarios y SUS). Este documento no inventa esos hallazgos. Las cinco mejoras de abajo salen de la auditoría de accesibilidad y de la iteración de interfaz que ya está en el prototipo publicado.</p>
+</div>
+
+<h2>1. De dónde sale cada mejora</h2>
+<p>El 15 de diciembre la interfaz se rehizo: tarjetas rectas, una sola portada, paleta negro / rojo / verde / blanco, foco visible, casillas de consentimiento sin marcar, barra de avance y lectura desde 360 px. Esa pasada es el «antes» de las tres mejoras ya hechas. No hay una captura anterior guardada en el repositorio. El antes queda descrito en <code>odd/tasks/rediseno-ui.md</code>. El después es la URL pública, con las figuras del informe 6.</p>
+<p>Lighthouse, después de esa pasada, midió 100/100 en la portada y 100/100 en la demo (16 de diciembre de 2026). La meta de 90 de la rúbrica está cubierta en esas dos URL.</p>
+
+<h2>2. Cinco mejoras</h2>
+<table>
+<thead><tr><th>#</th><th>Mejora</th><th>Origen</th><th>Prioridad</th><th>Estado</th><th>Quién la toca en código</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Contraste y jerarquía legibles en todas las pantallas, con rojo solo en la acción y verde solo en lo confirmado.</td><td>Iteración del 15/12. Criterio 1.4.3.</td><td>Alta</td><td>Hecha</td><td>Ya está en <code>web/public/styles.css</code>. Pacheco y Derliz.</td></tr>
+<tr><td>2</td><td>Teclado utilizable: anillo de foco, salto al contenido y objetivos de al menos 24 px.</td><td>Criterios 2.1.1, 2.4.7 y 2.5.8.</td><td>Alta</td><td>Hecha</td><td>Misma hoja de estilos y marcado de la demo y del portal.</td></tr>
+<tr><td>3</td><td>El formulario explica el error junto al campo, en español, y el consentimiento no viene marcado.</td><td>Anexo A.1 y prevención de errores.</td><td>Alta</td><td>Hecha</td><td>Registro del portal y de la demo. Textos largos: Cesar. Pantallas: Derliz.</td></tr>
+<tr><td>4</td><td>Mostrar en la casilla la política v1.0 completa, no solo el resumen.</td><td>Hallazgo A3 del informe 6.</td><td>Media</td><td>Pendiente de pantalla. El texto ya está entregado.</td><td>Derliz sustituye el resumen de <code>web/src/access.jsx</code> por el texto de <code>textos-legales-v1.0</code>.</td></tr>
+<tr><td>5</td><td>Una sola regla de contraseña en el registro y en la API.</td><td>Hallazgo A4 del informe 6.</td><td>Media</td><td>Pendiente</td><td>Jeremy (<code>api/app/validators.py</code> y <code>docs/validaciones.md</code>) y Pacheco (regla del registro).</td></tr>
+</tbody>
+</table>
+
+<h2>3. Antes y después de las tres ya hechas</h2>
+
+<h3>Mejora 1. Contraste y jerarquía</h3>
+<p><strong>Antes.</strong> La interfaz mezclaba superficies redondeadas y poco contraste. El pedido del 15 de diciembre pedía una paleta de alrededor de 60 % negro, 10 % rojo, 5 % verde y texto blanco, sin ruido.</p>
+<p><strong>Después.</strong> Fondo <code>#0b0b0c</code>, texto <code>#f4f4f5</code> (17.9:1) y párrafos <code>#b5b5bd</code> (9.66:1). El botón blanco sobre rojo da 5.53:1. El error usa <code>#ff7a89</code> (7.87:1), no el rojo del botón. La segunda línea del titular usa <code>#e0203e</code> (4.16:1) y solo en tamaño grande. La figura 1 del informe 6 es la portada publicada con esa paleta.</p>
+<p><strong>Si se quita.</strong> El texto muted o el botón dejarían de tener una razón conocida y el 100 de Lighthouse dejaría de estar explicado.</p>
+
+<h3>Mejora 2. Foco, salto y tamaño de objetivo</h3>
+<p><strong>Antes.</strong> En la revisión del 15 de diciembre, el enlace «Saltar al contenido» de la demo borraba la pantalla. Ese fallo se corrigió en la misma pasada. Los controles no tenían un alto mínimo común.</p>
+<p><strong>Después.</strong> El enlace skip existe en la portada y en la demo, con fondo blanco y texto negro al enfocarse (19.67:1). El anillo de <code>:focus-visible</code> es blanco de 2 px. Botones y enlaces miden al menos 46 px de alto. Casillas, 24 px. A 360 px la portada no desborda (figura 2 del informe 6).</p>
+<p><strong>Residuo.</strong> <code>main:focus</code> sigue con <code>outline: 0</code>. Quien salta no ve el destino. Es el hallazgo A1. No se reabrió el código en esta entrega de documentación. La corrección es devolver un anillo o un borde al <code>main</code> cuando recibe el foco, sin volver a borrar la pantalla.</p>
+
+<h3>Mejora 3. Errores junto al campo y consentimiento explícito</h3>
+<p><strong>Antes.</strong> El registro no mostraba el avance ni obligaba a leer la política. Una casilla premarcada habría contado como consentimiento vacío.</p>
+<p><strong>Después.</strong> Las dos casillas nacen desmarcadas. El texto visible dice versión 1.0. El mensaje de error queda en el campo, en español, y dice cómo corregir (por ejemplo, la cédula de 10 dígitos o el PDF de 5 MB). La barra «Campos completos» acompaña el formulario. Los datos de la demo son ficticios y viven en el navegador.</p>
+<p><strong>Residuo.</strong> El párrafo que se abre en la casilla del portal es un resumen. La mejora 4 lo reemplaza por la política completa, que ya está escrita.</p>
+
+<h2>4. Las dos que siguen abiertas</h2>
+<h3>Mejora 4. Política completa en la casilla</h3>
+<p>Cesar entrega el texto en <code>docs/fuentes/textos-legales-v1.0.html</code>. Derliz lo publica en el detalle de cada casilla, sin marcarlas por defecto y manteniendo la versión 1.0 a la vista. Si el texto largo no cabe, el detalle puede seguir, pero el párrafo no puede quedarse en una frase.</p>
+<h3>Mejora 5. Una contraseña</h3>
+<p>Hoy el registro del portal exige 10 caracteres con mayúscula, minúscula, número y símbolo. <code>docs/validaciones.md</code> y la API piden entre 8 y 72, con mayúscula, minúscula y número, sin símbolo. La rúbrica pide el primer criterio. Hay que igualar las dos capas a esa regla y al mismo mensaje, y probar los ejemplos en los dos idiomas de programación. Hasta entonces, el README avisa la diferencia para que la sustentación no la niegue.</p>
+
+<h2>5. Orden sugerido</h2>
+<ol>
+<li>Mejora 5, porque una persona puede no completar el registro o puede crear una clave que la otra capa no acepta.</li>
+<li>Mejora 4, porque el consentimiento de la LOPDP se entiende con el texto completo.</li>
+<li>Anillo en el destino del salto (residuo de la mejora 2), porque es un cambio pequeño y cierra el hallazgo A1.</li>
+<li>Incorporar, cuando Tyronne cierre los informes 4 y 5, las mejoras que salgan de hallazgos de severidad 3 o 4.</li>
+</ol>
+<p>No se propone emparejamiento por competencias en esta entrega. Si se agrega, tiene que presentarse como ayuda, explicar el criterio, dejar la decisión a una persona y no usar atributos protegidos.</p>
+</body>
+</html>

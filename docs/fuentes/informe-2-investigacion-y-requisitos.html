@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe 2. Investigación y requisitos</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+<header class="cover">
+<p class="meta">Universidad Laica Eloy Alfaro de Manabí · Facultad de Ciencias de la Vida y Tecnologías<br>Ingeniería de Software · IS-701 Diseño Centrado en el Usuario · 7.º A · 2026-2<br>Docente: A.S. Oscar González López, Mg.</p>
+<h1>Informe 2. Investigación de usuarios y requisitos</h1>
+<p class="meta">Plataforma Integral de Empleo y Centro de Negocios ULEAM · Etapa 1, núcleo de empleo<br>Responsable: Cesar (documentación) · 16 de diciembre de 2026</p>
+</header>
+
+<h2>1. Problema</h2>
+<p>El estudiante o graduado de la ULEAM busca su primera oportunidad con la hoja de vida repartida en archivos sueltos y sin saber si la empresa que publica es real. La empresa local quiere talento de la universidad, pero no puede publicar hasta que la coordinación revise su expediente. La coordinación necesita ver ese expediente, moderar ofertas y mirar un tablero corto, sin convertir el trámite en un correo interminable.</p>
+<p>El prototipo responde a la Etapa 1 del Modelo de Gestión (noviembre de 2026, borrador para validación): registro y acceso, verificación de empresa, perfil con hoja de vida, y vacantes con postulación y seguimiento. Los servicios básicos de perfil, hoja de vida y postulación son gratuitos para el graduado.</p>
+
+<h2>2. Ciclo ISO 9241-210</h2>
+<p>El trabajo sigue el ciclo de diseño centrado en el usuario de la ISO 9241-210:2019. Cada vuelta usa el prototipo publicado, no una maqueta aislada.</p>
+<ol>
+<li><strong>Contexto de uso.</strong> Segmentos del Bloque 1 del Modelo y tareas de la Etapa 1. El instrumento para contrastarlos con personas está en <code>docs/fuentes/encuesta-usuarios.html</code>.</li>
+<li><strong>Requisitos.</strong> Los cuatro flujos obligatorios, las reglas del Anexo A.1 y la regla de que la empresa no publica hasta estar Aprobada.</li>
+<li><strong>Diseño.</strong> Portada, registro por pasos y paneles por rol. El mapa del sitio, los flujos y los wireframes son el entregable 3, a cargo de Tyronne.</li>
+<li><strong>Evaluación.</strong> Esta carpeta aporta la auditoría de accesibilidad (informe 6). La heurística y las pruebas con usuarios son los informes 4 y 5, a cargo de Tyronne.</li>
+<li><strong>Iteración.</strong> El 15 de diciembre se rehízo la interfaz (paleta, foco, consentimiento, barra de avance y lectura en 360 px). El informe 7 deja el antes, el después y lo que sigue abierto.</li>
+</ol>
+
+<div class="note">
+<p><strong>Límite de la evidencia.</strong> Las personas de este informe son personas de diseño. Salen de los segmentos del Modelo y del análisis de tareas del prototipo. No son citas de una encuesta ya aplicada. El cuestionario y el consentimiento están listos para cinco o más participantes. Hasta que esas respuestas existan, no se deben presentar estos perfiles como entrevistas realizadas.</p>
+</div>
+
+<h2>3. Segmentos y personas</h2>
+<p>El Bloque 1 del Modelo separa a quien busca trabajo (estudiante o graduado), a la empresa y a la coordinación. Se desarrollan tres personas. La coordinación aparece como escenario, porque su tarea es de control y no de publicación.</p>
+
+<h3>Andrea Cedeño · estudiante</h3>
+<p>22 años, Manta, último año de Ingeniería de Software. Arma proyectos de interfaz en la carrera y los tiene en carpetas distintas. Busca pasantía o primer empleo en diseño o desarrollo, en Manta o en remoto. Desconfía de avisos sin empresa identificable. Quiere una hoja de vida única y saber en qué estado quedó cada postulación. Se frustra si el formulario la deja avanzar y el error aparece al final, o si le piden datos que no va a usar para postular.</p>
+
+<h3>Luis Andrade · graduado</h3>
+<p>26 años, Portoviejo, graduado de Comunicación. Trabaja por encargos y busca un empleo estable. El servicio básico tiene que ser gratuito: crear perfil, generar la hoja de vida y postular no puede pedirle pago. Tiene poco tiempo. Necesita filtros por ciudad, modalidad y competencia, y un directorio de empresas ya aprobadas para no repetir la duda de Andrea.</p>
+
+<h3>Fernanda Moreira · empresa</h3>
+<p>34 años, Manta, representa a un estudio creativo de dos personas. Quiere publicar una pasantía de marketing esta semana. Acepta enviar RUC y nombramiento si el estado de la revisión se ve claro: Pendiente, Aprobada o Rechazada, con el motivo cuando falte algo, dentro de las 48 horas laborables del SOP. No debe poder publicar mientras el expediente siga pendiente o rechazado.</p>
+
+<h2>4. Mapa de recorrido</h2>
+<p>Recorrido de Andrea, de la portada a la postulación. El de Fernanda va debajo, porque su puerta de entrada es la verificación y no la oferta.</p>
+<table>
+<thead><tr><th>Etapa</th><th>Hace</th><th>Piensa</th><th>Riesgo</th><th>Decisión de diseño</th></tr></thead>
+<tbody>
+<tr><td>Llegar</td><td>Lee la portada y busca un cargo.</td><td>¿Esto es de la ULEAM o de un portal genérico?</td><td>No distingue la demo de una cuenta real.</td><td>Marca ULEAM, aviso de datos ficticios y dos puertas: busco trabajo / busco talento.</td></tr>
+<tr><td>Crear cuenta</td><td>Elige estudiante, llena pasos y marca los dos textos v1.0.</td><td>¿Para qué guardan mi correo?</td><td>Casilla ya marcada o texto legal invisible.</td><td>Casillas vacías, texto legible antes de enviar y barra de campos completos.</td></tr>
+<tr><td>Perfil</td><td>Carga competencias y un PDF de certificado.</td><td>No quiero rehacer la hoja de vida en otro sitio.</td><td>Archivo que no es PDF o pesa de más.</td><td>El error queda junto al archivo: PDF de hasta 5 MB. La hoja se genera en el navegador.</td></tr>
+<tr><td>Elegir</td><td>Filtra por ciudad, modalidad y competencia.</td><td>¿La empresa existe?</td><td>Oferta de una empresa no aprobada.</td><td>Solo se listan ofertas activas de empresas aprobadas. El directorio repite ese filtro.</td></tr>
+<tr><td>Postular</td><td>Revisa la hoja y confirma el envío.</td><td>¿Quién va a ver esto?</td><td>Compartir el perfil con todas las empresas.</td><td>La hoja se comparte con esa empresa al confirmar. El estado queda en el historial.</td></tr>
+</tbody>
+</table>
+<p>Fernanda entra por «Registrar empresa», adjunta RUC y nombramiento y queda en Pendiente. Si intenta publicar, el sistema se lo impide y la devuelve a la verificación. Cuando la coordinación aprueba, publica y mueve cada postulación entre Recibida, Entrevista y No seleccionada.</p>
+
+<h2>5. Escenarios</h2>
+<ol>
+<li><strong>F1.</strong> Andrea crea la cuenta de estudiante en el computador del laboratorio, con el correo en minúsculas y la contraseña a la vista de la regla. No marca la privacidad. El formulario le dice que debe aceptarla y no crea la cuenta hasta que las dos casillas están marcadas.</li>
+<li><strong>F2 y F4.</strong> Fernanda envía el expediente un lunes. El miércoles sigue en Pendiente y no publica. La coordinación rechaza el nombramiento porque no se lee. Fernanda sustituye el PDF, queda Aprobada y publica la pasantía de marketing en Manta.</li>
+<li><strong>F3 y F4.</strong> Luis completa el perfil, descarga la hoja de vida y filtra ofertas híbridas en Portoviejo. Postula a analista de datos. En «Postulaciones» ve Recibida y, cuando la empresa cambia el estado, Entrevista.</li>
+</ol>
+
+<h2>6. Requisitos priorizados</h2>
+<p>La prioridad usa MoSCoW. Cada fila se puede seguir hasta una pantalla del prototipo publicado en <code>https://plataforma-empleo-web.vercel.app/</code>.</p>
+<table>
+<thead><tr><th>Prioridad</th><th>Requisito</th><th>Origen</th><th>Dónde quedó</th></tr></thead>
+<tbody>
+<tr><td>Debe</td><td>Cuenta por tipo de usuario, ingreso y salida. Correo de verificación simulado.</td><td>F1, Anexo A.2</td><td>Registro por pasos e ingreso. La demo entra también con los tres roles.</td></tr>
+<tr><td>Debe</td><td>Términos y privacidad v1.0, casillas sin marcar, datos ficticios.</td><td>Anexo A.1, LOPDP</td><td><code>docs/fuentes/textos-legales-v1.0.html</code> y casillas del registro.</td></tr>
+<tr><td>Debe</td><td>Empresa Pendiente, Aprobada o Rechazada. Sin publicación hasta Aprobar.</td><td>F2, Anexo A.3, fase 4 del SOP</td><td>Panel de verificación y bloqueo de vacantes. Plazo comunicado: 48 horas laborables.</td></tr>
+<tr><td>Debe</td><td>Perfil por competencias, certificado PDF de hasta 5 MB y hoja de vida PDF.</td><td>F3, sección 10.2</td><td>Perfil del candidato y generación con jsPDF en el navegador.</td></tr>
+<tr><td>Debe</td><td>Buscar, filtrar, postular y seguir estados. La empresa gestiona el proceso. La coordinación modera y ve indicadores.</td><td>F4, sección 10.3</td><td>Ofertas, postulación, tablero de selección, moderación y reportes.</td></tr>
+<tr><td>Debe</td><td>Al menos ocho reglas del Anexo A.1, con el mensaje en español junto al campo.</td><td>Anexo A.1</td><td><code>docs/validaciones.md</code>, API y formularios. Ver la nota de la contraseña en el informe 7.</td></tr>
+<tr><td>Debe</td><td>Perfil, hoja de vida y postulación gratuitos para el graduado.</td><td>Modelo de Gestión</td><td>Pregunta frecuente de la portada y textos legales.</td></tr>
+<tr><td>Debería</td><td>Directorio de empresas aprobadas e inscripción a ferias.</td><td>Etapas 2 a 4</td><td>Directorio y eventos de diciembre 2026 en la demo. Es la funcionalidad adicional.</td></tr>
+<tr><td>Podría</td><td>Sugerir ofertas por competencias, como ayuda y con revisión humana.</td><td>Sección 10.5</td><td>No está. El informe 7 no lo mete en esta entrega.</td></tr>
+<tr><td>No ahora</td><td>Pagos, correo real, datos personales de estudiantes o empresas reales.</td><td>Rúbrica y ética</td><td>Queda fuera. La demo guarda cambios solo en el navegador.</td></tr>
+</tbody>
+</table>
+
+<h2>7. Trazabilidad al Modelo</h2>
+<table>
+<thead><tr><th>Flujo</th><th>Qué permite</th><th>Modelo</th></tr></thead>
+<tbody>
+<tr><td>F1. Registro y acceso</td><td>Crear cuenta por tipo, verificar correo de forma simulada, entrar, salir y aceptar términos y privacidad.</td><td>Anexo A.2. Módulo Usuarios, roles y permisos.</td></tr>
+<tr><td>F2. Empresa y verificación</td><td>Registrar datos y documentos. Estados Pendiente, Aprobada y Rechazada. No publica hasta estar Aprobada.</td><td>Anexo A.3. Fase 4 del SOP, máximo 48 horas laborables.</td></tr>
+<tr><td>F3. Perfil y hoja de vida</td><td>Competencias, certificados y PDF estandarizado.</td><td>Módulo Perfiles de candidatos. Sección 10.2.</td></tr>
+<tr><td>F4. Vacantes y seguimiento</td><td>Publicar, buscar, filtrar, postular, estados del proceso, moderación e indicadores.</td><td>Vacantes y pasantías, Postulaciones y ATS, Administración y reportes. Sección 10.3.</td></tr>
+<tr><td>Adicional</td><td>Directorio de empresas aprobadas y ferias con inscripción.</td><td>Etapas 2 a 4. Directorio empresarial y eventos.</td></tr>
+</tbody>
+</table>
+
+<h2>8. Qué falta para cerrar la investigación</h2>
+<p>Publicar la encuesta del anexo y recoger al menos cinco respuestas con consentimiento. Si una respuesta contradice una persona, se corrige la persona y se anota qué pantalla cambió. Sin esas respuestas, el criterio de evidencia propia de la rúbrica queda incompleto aunque el análisis de tareas y la trazabilidad estén cerrados.</p>
+<p class="small">Referencias: ISO 9241-210:2019. Universidad Laica Eloy Alfaro de Manabí (2026). Modelo de Gestión: Plataforma Integral de Empleo y Centro de Negocios ULEAM, borrador. Rúbrica del proyecto final IS-701, 16 de diciembre de 2026.</p>
+</body>
+</html>

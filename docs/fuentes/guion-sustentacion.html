@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guion de sustentación</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+<header class="cover">
+<p class="meta">IS-701 · 16 de diciembre de 2026 · 15 minutos de demostración y 3 de preguntas<br>URL que se abre en clase: https://plataforma-empleo-web.vercel.app/</p>
+<h1>Guion de la sustentación</h1>
+<p class="meta">Narrativa: problema, usuarios, diseño, evaluación y mejoras. Cada persona habla de lo que construyó o documentó. Responsable del guion: Cesar.</p>
+</header>
+
+<div class="note">
+<p>No se instala nada. Se abre la URL en el navegador de la sala y, si alcanza el tiempo, se muestra el mismo enlace en el celular. La demo de los tres roles está en <code>/demo/index.html</code>. Contraseña de esas cuentas de prueba: <code>UleamDemo1!</code>. También se puede entrar con los botones de rol, sin escribirla.</p>
+</div>
+
+<h2>Minuto 0:00 a 1:30 · Problema · Cesar</h2>
+<p>La ULEAM necesita un solo lugar para que el estudiante o graduado arme su hoja de vida, la empresa publique solo después de una revisión y la coordinación vea el expediente. El servicio básico es gratuito para el graduado. Todo el dato de la demo es ficticio.</p>
+
+<h2>Minuto 1:30 a 3:30 · Usuarios y requisitos · Cesar</h2>
+<p>Tres personas de diseño, sacadas de los segmentos del Modelo: Andrea (estudiante), Luis (graduado) y Fernanda (empresa). Mostrar una fila del recorrido de Andrea y la regla de que Fernanda no publica hasta estar Aprobada. Decir en voz alta que la encuesta de cinco personas está armada y que las personas del informe no se presentan como entrevistas ya hechas.</p>
+
+<h2>Minuto 3:30 a 5:00 · Diseño de la información · Tyronne</h2>
+<p>Mapa del sitio, flujo de una tarea y el paso de wireframe a pantalla. Si el PDF del entregable 3 todavía no está, Tyronne muestra el recorrido en la URL y dice qué pantalla falta documentar. No inventar un enlace de Figma que no exista.</p>
+
+<h2>Minuto 5:00 a 11:30 · Los cuatro flujos en la URL</h2>
+<ol>
+<li><strong>Derliz, F1.</strong> Registro por pasos, dos casillas vacías, ingreso y salida. Versión 1.0 visible.</li>
+<li><strong>Derliz, F2.</strong> Entrar como empresa pendiente o rechazada. Mostrar que no puede publicar. Entrar como administración y pasar una empresa a Aprobada, o mostrar el estado ya aprobado de Costa Lab.</li>
+<li><strong>Pacheco, F3.</strong> Perfil del candidato, certificado y descarga de la hoja de vida en PDF.</li>
+<li><strong>Pacheco y Jeremy, F4.</strong> Buscar y filtrar, postular, cambiar el estado en el tablero de la empresa y abrir indicadores de administración. Jeremy explica una validación (cédula o RUC) con el mensaje junto al campo.</li>
+<li><strong>Justin, 30 segundos.</strong> La página y la API están en Vercel, la base en Supabase, y no hay clave de servicio en el repositorio. Cómo se abre en local queda en el README, no se demuestra el arranque.</li>
+</ol>
+<p>Si el reloj aprieta, se corta el directorio y las ferias. Se mencionan en una frase: son la funcionalidad adicional (directorio de empresas aprobadas e inscripción a eventos).</p>
+
+<h2>Minuto 11:30 a 13:00 · Evaluación · Tyronne y Cesar</h2>
+<p><strong>Tyronne.</strong> Un hallazgo heurístico con severidad y, si ya tiene las pruebas, la tasa de éxito y el SUS. Si las pruebas no están, lo dice. No se lee un SUS inventado.</p>
+<p><strong>Cesar.</strong> Lighthouse 100 en la portada y 100 en la demo, el 16 de diciembre. Un criterio manual: el contraste del texto es de 17.9:1 y el botón da 5.53:1. Un hallazgo que sigue abierto: al saltar al contenido no se ve el anillo en el destino.</p>
+
+<h2>Minuto 13:00 a 14:30 · Mejoras · Cesar, con Pacheco si pregunta el docente</h2>
+<p>Tres hechos: paleta medible, foco y tamaño de objetivo, errores en español con casillas vacías. Dos pendientes: pegar la política completa en la casilla (Derliz) y unificar la contraseña del registro con la de la API (Jeremy y Pacheco). El registro pide 10 caracteres y símbolo. La API, desde 8 y sin símbolo.</p>
+
+<h2>Minuto 14:30 a 15:00 · Cierre · Cesar</h2>
+<p>El prototipo cubre los cuatro flujos con tres roles, en una URL HTTPS, con datos ficticios. La documentación de Cesar está en los informes 2, 6 y 7. Tyronne cierra el 3, el 4 y el 5.</p>
+
+<h2>Tres minutos de preguntas</h2>
+<table>
+<thead><tr><th>Si preguntan por…</th><th>Responde</th></tr></thead>
+<tbody>
+<tr><td>Personas, recorrido, requisitos, legales, accesibilidad, plan de mejoras, declaración de IA</td><td>Cesar</td></tr>
+<tr><td>Mapa del sitio, wireframes, heurística, tareas con usuarios, SUS, datos semilla, casos de prueba</td><td>Tyronne</td></tr>
+<tr><td>Registro, empresa, pantallas de administración en el portal</td><td>Derliz</td></tr>
+<tr><td>Sistema visual, perfil, búsqueda, hoja de vida, responsive</td><td>Pacheco</td></tr>
+<tr><td>Repositorio, Supabase, despliegue, salud de la API</td><td>Justin</td></tr>
+<tr><td>Tablas, reglas de validación, vacantes y estados en la API</td><td>Jeremy</td></tr>
+</tbody>
+</table>
+<p>Cuentas de la demo, todas con <code>UleamDemo1!</code>: <code>valeria@example.org</code> (candidata), <code>equipo@example.org</code> (empresa aprobada), <code>mar@example.org</code> (pendiente), <code>brisa@example.org</code> (rechazada), <code>admin@example.org</code> (administración). Son correos de ejemplo. No son personas reales.</p>
+</body>
+</html>

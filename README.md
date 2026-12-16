@@ -1,6 +1,79 @@
 # Plataforma de Empleo ULEAM
 
-Prototipo de IS-701. Este corte es el carril de Justin: repositorio, Supabase (auth, archivos, trigger y consentimientos) y la API de salud y de estado de empresas.
+Prototipo funcional de la Plataforma Integral de Empleo y Centro de Negocios ULEAM, para IS-701 Diseño Centrado en el Usuario (7.º A, 2026-2). Cubre la Etapa 1 del Modelo de Gestión: registro, verificación de empresa, perfil con hoja de vida, y vacantes con postulación y seguimiento. Los datos son ficticios. El servicio básico de perfil, hoja de vida y postulación es gratuito para el graduado.
+
+Prototipo publicado: https://plataforma-empleo-web.vercel.app/
+
+Demo de los tres roles, sin instalar nada: https://plataforma-empleo-web.vercel.app/demo/index.html
+
+## Integrantes
+
+El plan de trabajo del 15 de diciembre de 2026 nombra a seis personas. La rúbrica pide commits propios de cada integrante.
+
+| Persona | Rol | Entrega |
+| --- | --- | --- |
+| Pacheco | Frontend | Sistema visual, landing, validaciones en el navegador, F3 y F4 del candidato |
+| Derliz | Frontend | Portal React, F1, F2 y pantallas de empresa y administración |
+| Justin | Backend e infraestructura | Repositorio, Supabase, Vercel y tag |
+| Jeremy | Backend | Esquema, RLS, validaciones en Python y API de F4 |
+| Cesar | Documentación | Informes 2, 6 y 7, README, textos legales y guion |
+| Tyronne | Documentación | Entregable 3, informes 4 y 5, datos semilla y casos de prueba |
+
+## Cuentas de prueba
+
+La demo guarda los cambios solo en el navegador. La contraseña de estas cuentas ya está en el código público de la demo. No son personas reales.
+
+| Rol | Correo | Contraseña | Para qué |
+| --- | --- | --- | --- |
+| Candidata | `valeria@example.org` | `UleamDemo1!` | Perfil, hoja de vida y postulación |
+| Empresa aprobada | `equipo@example.org` | `UleamDemo1!` | Publicar y mover postulaciones |
+| Empresa pendiente | `mar@example.org` | `UleamDemo1!` | No puede publicar |
+| Empresa rechazada | `brisa@example.org` | `UleamDemo1!` | Ve el motivo y puede corregir |
+| Administración | `admin@example.org` | `UleamDemo1!` | Verificar, moderar e indicadores |
+
+También se entra con los botones de rol, sin escribir la contraseña. Las cuentas `candidato@example.com`, `empresa@example.com` y `administrador@example.com` del portal contra Supabase no llevan la contraseña en el repositorio.
+
+## Tecnologías
+
+React y Vite en `/web`, FastAPI en `/api`, Supabase para datos, autenticación y archivos, Vercel para la página y la API. La hoja de vida PDF se genera en el navegador. El detalle de infraestructura queda más abajo, en las notas de Justin.
+
+## Trazabilidad
+
+| Flujo | Qué hace el prototipo | Modelo de Gestión |
+| --- | --- | --- |
+| F1. Registro y acceso | Cuenta por tipo, verificación de correo simulada, ingreso, salida, términos y privacidad v1.0 sin casillas marcadas | Anexo A.2. Usuarios, roles y permisos |
+| F2. Empresa y verificación | Datos, documentos, estados Pendiente, Aprobada y Rechazada. No publica hasta estar Aprobada. Plazo comunicado: 48 horas laborables | Anexo A.3. Fase 4 del SOP |
+| F3. Perfil y hoja de vida | Competencias, certificado PDF de hasta 5 MB y hoja de vida estandarizada | Perfiles de candidatos. Sección 10.2 |
+| F4. Vacantes y seguimiento | Publicar, buscar, filtrar, postular, estados del proceso, moderación e indicadores | Vacantes, postulaciones y ATS, administración. Sección 10.3 |
+| Adicional | Directorio de empresas aprobadas e inscripción a ferias | Etapas 2 a 4 |
+
+Las reglas del Anexo A.1 (cédula, RUC, correo, celular, contraseña, fechas, montos, PDF, URL y consentimiento) están en `docs/validaciones.md`. El registro del portal pide contraseña de 10 caracteres con mayúscula, minúscula, número y símbolo. La API, en el mismo documento, acepta desde 8 caracteres y no exige símbolo. El informe 7 deja esa unificación como mejora pendiente.
+
+## Cómo abrirlo en local
+
+Hace falta Node 22.12 o posterior.
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Se abre en http://localhost:5173. La demo también abre el archivo `web/public/demo/index.html` sin variables. Para el portal contra Supabase hacen falta `web/.env.local` con `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_API_URL`. La clave de servicio no va al navegador ni a git.
+
+## Declaración de uso de IA
+
+En el diseño, el código, las fotografías sintéticas de la portada y esta documentación se usaron herramientas de IA (Cursor, Grok y Claude). Las fotos de `web/public/areas` y `campus.webp` son sintéticas. Los nombres de la demo y las personas del informe 2 son ficticios. El equipo puede explicar lo que entrega. La encuesta de cinco participantes del informe 2 está redactada y todavía no tiene respuestas tabuladas. No se inventaron esas respuestas.
+
+## Informes
+
+Cesar deja en `/docs` los PDF de los informes 2, 6 y 7, más los textos legales, el guion y la encuesta. Tyronne deja el entregable 3 y los informes 4 y 5. El índice está en `docs/README.md`.
+
+---
+
+## Notas de infraestructura
+
+Este corte, debajo de la línea, es el carril de Justin: repositorio, Supabase (auth, archivos, trigger y consentimientos) y la API de salud y de estado de empresas.
 
 Derliz y Pacheco siguen en `/web`. Jeremy completa el esquema, las validaciones y la API de vacantes. Cesar y Tyronne completan `/docs`.
 

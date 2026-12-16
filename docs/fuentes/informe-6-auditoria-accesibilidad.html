@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe 6. Auditoría de accesibilidad</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+<header class="cover">
+<p class="meta">Universidad Laica Eloy Alfaro de Manabí · IS-701 Diseño Centrado en el Usuario · 7.º A · 2026-2<br>Docente: A.S. Oscar González López, Mg.</p>
+<h1>Informe 6. Auditoría de accesibilidad</h1>
+<p class="meta">WCAG 2.2 · Portada y demo publicadas · Responsable: Cesar · 16 de diciembre de 2026</p>
+</header>
+
+<h2>1. Qué se revisó</h2>
+<p>Se auditó el prototipo ya desplegado, no una copia local:</p>
+<ul>
+<li>Portada: <code>https://plataforma-empleo-web.vercel.app/</code></li>
+<li>Demo de los tres roles: <code>https://plataforma-empleo-web.vercel.app/demo/index.html</code></li>
+</ul>
+<p>La revisión automática es Lighthouse  (categoría Accesibilidad), con Microsoft Edge, el 16 de diciembre de 2026 a las 18:07 UTC en la portada y minutos después en la demo. Los JSON están en <code>docs/evidencias/lighthouse-portada.json</code> y <code>docs/evidencias/lighthouse-demo.json</code>. La revisión manual usa las WCAG 2.2 y el código de <code>web/public/styles.css</code>, <code>web/src/portal.css</code> y <code>web/public/demo/index.html</code>.</p>
+<p>Resultado automático: <strong>100/100 en la portada y 100/100 en la demo</strong>. Ninguna auditoría automática quedó por debajo de 1. Lighthouse deja en manual el orden de tabulación, el foco y los nombres de controles custom. Esos puntos se revisaron a mano y están en la sección 4.</p>
+
+<h2>2. Capturas del estado revisado</h2>
+<figure>
+<img src="../evidencias/portada-escritorio.png" alt="Portada publicada en escritorio: titular Tu talento, Tu futuro, buscador y cartelera">
+<figcaption>Figura 1. Portada publicada, escritorio, 16 de diciembre de 2026.</figcaption>
+</figure>
+<figure>
+<img src="../evidencias/portada-360.png" alt="La misma portada en un ancho de 360 píxeles, sin barra horizontal">
+<figcaption>Figura 2. Misma portada a 360 px de ancho. <code>scrollWidth</code> y <code>clientWidth</code> miden 360: no hay desplazamiento horizontal.</figcaption>
+</figure>
+
+<h2>3. Contraste medido</h2>
+<p>Las razones se calcularon con la fórmula de luminancia relativa de las WCAG. El fondo de página es <code>#0b0b0c</code>.</p>
+<table>
+<thead><tr><th>Par</th><th>Uso</th><th>Razón</th><th>Umbral AA</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>#f4f4f5</code> sobre <code>#0b0b0c</code></td><td>Texto principal</td><td>17.9:1</td><td>4.5:1</td><td>Cumple</td></tr>
+<tr><td><code>#b5b5bd</code> sobre <code>#0b0b0c</code></td><td>Párrafos y ayuda</td><td>9.66:1</td><td>4.5:1</td><td>Cumple</td></tr>
+<tr><td><code>#ffffff</code> sobre <code>#cf1430</code></td><td>Botón de acción</td><td>5.53:1</td><td>4.5:1</td><td>Cumple</td></tr>
+<tr><td><code>#ff7a89</code> sobre <code>#0b0b0c</code></td><td>Error y rechazo</td><td>7.87:1</td><td>4.5:1</td><td>Cumple</td></tr>
+<tr><td><code>#4fce8a</code> sobre <code>#0b0b0c</code></td><td>Estado confirmado</td><td>9.86:1</td><td>4.5:1</td><td>Cumple</td></tr>
+<tr><td><code>#e0203e</code> sobre <code>#0b0b0c</code></td><td>Segunda línea del titular, texto grande</td><td>4.16:1</td><td>3:1 por ser texto grande</td><td>Cumple en el titular. No alcanza 4.5:1 si se usara en texto de 16 px.</td></tr>
+<tr><td><code>#ffffff</code> sobre <code>#0b0b0c</code></td><td>Enlace «Saltar al contenido» al recibir foco</td><td>19.67:1</td><td>4.5:1</td><td>Cumple</td></tr>
+</tbody>
+</table>
+
+<h2>4. Revisión manual de criterios WCAG 2.2</h2>
+<table>
+<thead><tr><th>Criterio</th><th>Principio POUR</th><th>Qué se hizo</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>1.4.3 Contraste (mínimo)</td><td>Perceptible</td><td>Se midieron los pares de la sección 3 sobre los tokens reales.</td><td>Cumple en texto normal y en el titular grande. El rojo del titular no debe bajar a cuerpo de texto.</td></tr>
+<tr><td>1.1.1 Contenido no textual</td><td>Perceptible</td><td>La foto del campus tiene alternativa. Las copias decorativas van con alternativa vacía. Los iconos de Lucide van con <code>aria-hidden</code>.</td><td>Cumple en la portada publicada.</td></tr>
+<tr><td>1.4.10 Reflow</td><td>Perceptible</td><td>A 360 px de ancho, la portada publicada mide <code>scrollWidth</code> 360. El CSS a partir de 760 px apila paneles y convierte tablas en filas con el nombre de la columna.</td><td>Cumple en la portada. No apareció barra horizontal.</td></tr>
+<tr><td>2.1.1 Teclado y 2.4.7 Foco visible</td><td>Operable</td><td><code>:focus-visible</code> dibuja un anillo blanco de 2 px. Botones, enlaces, detalles y campos son alcanzables. Hay enlace «Saltar al contenido».</td><td>Cumple en controles. Hallazgo menor: <code>main:focus</code> y <code>h1:focus</code> anulan el anillo. Al saltar, el destino no se ve.</td></tr>
+<tr><td>2.4.1 Evitar bloques</td><td>Operable</td><td>El enlace skip está en la portada y en la demo. Apunta a <code>#contenido</code>.</td><td>Cumple, con el hallazgo del anillo en el destino.</td></tr>
+<tr><td>2.5.8 Tamaño del objetivo (mínimo)</td><td>Operable</td><td>Botones y enlaces de navegación tienen al menos 46 px de alto. Campos, 48 px. Casillas, 24 px. El botón de guardar oferta mide 44 px.</td><td>Cumple el mínimo de 24 × 24 px.</td></tr>
+<tr><td>3.3.2 Etiquetas o instrucciones</td><td>Comprensible</td><td>Los campos del registro, del ingreso y de la vacante tienen <code>label</code>. El error usa <code>role="alert"</code> junto al campo, en español, y dice cómo corregir.</td><td>Cumple en los formularios revisados.</td></tr>
+<tr><td>2.3.3 Animación por interacción y 2.2 preferencia de movimiento</td><td>Operable / comprensible</td><td><code>prefers-reduced-motion: reduce</code> corta transiciones, el carrusel y la animación del titular.</td><td>Cumple.</td></tr>
+<tr><td>3.1.1 Idioma de la página</td><td>Comprensible</td><td><code>lang="es"</code> en la portada y en la demo.</td><td>Cumple.</td></tr>
+<tr><td>4.1.2 Nombre, función, valor</td><td>Robusto</td><td>El buscador tiene nombre. El carrusel esconde las copias: de 32 fichas, 28 están en <code>aria-hidden</code> y fuera del tabulador. El titular animado expone el nombre accesible «Tu talento. Tu futuro.».</td><td>Cumple en la portada publicada el 16 de diciembre.</td></tr>
+</tbody>
+</table>
+
+<h2>5. Hallazgos por principio POUR</h2>
+<table>
+<thead><tr><th>Id</th><th>Principio</th><th>Pantalla</th><th>Hallazgo</th><th>Criterio</th><th>Severidad</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td>Operable</td><td>Portada y demo, después de «Saltar al contenido»</td><td>El destino recibe el foco, pero <code>main:focus, h1:focus { outline: 0 }</code> apaga el anillo. Quien usa teclado no ve dónde quedó.</td><td>2.4.7</td><td>Baja. No impide la tarea. El enlace skip sí se ve al enfocarlo.</td></tr>
+<tr><td>A2</td><td>Perceptible</td><td>Titular de la portada</td><td><code>#e0203e</code> sobre <code>#0b0b0c</code> da 4.16:1. Sirve porque el titular es texto grande. El mismo rojo en un párrafo de 16 px no llegaría a 4.5:1.</td><td>1.4.3</td><td>Nota, no es fallo en el tamaño actual.</td></tr>
+<tr><td>A3</td><td>Comprensible</td><td>Registro del portal</td><td>La casilla abre un resumen. La política completa v1.0 está en el documento legal de esta carpeta y todavía no reemplaza ese resumen en la interfaz.</td><td>3.3.2, relacionado con comprensión del consentimiento</td><td>Media para la tarea de aceptar datos. No baja el puntaje automático.</td></tr>
+<tr><td>A4</td><td>Comprensible</td><td>Registro del portal frente a la API</td><td>El registro pide 10 caracteres, mayúscula, minúscula, número y símbolo. La API acepta desde 8 caracteres y no exige símbolo. La persona puede armar una clave que el formulario rechaza o al revés, según por dónde entre.</td><td>3.3.1 / 3.3.3, prevención de errores</td><td>Media. Es de consistencia, no de contraste.</td></tr>
+</tbody>
+</table>
+<p>No se encontró un fallo automático de nombre, contraste de texto normal, alternativa de imagen o idioma. Los cuatro puntos de arriba son el residuo de la revisión manual. A1, A3 y A4 pasan al informe 7. A2 se vigila: el rojo de acción no se usa en párrafos.</p>
+
+<h2>6. Lectura del 100 automático</h2>
+<p>Un 100 de Lighthouse dice que las comprobaciones programadas pasaron en esas dos URL el 16 de diciembre. No sustituye el recorrido con teclado ni la lectura de los textos legales. Por eso el informe separa el número de la tabla manual. WAVE no se ejecutó en esta pasada: el equipo no tenía la extensión abierta sobre la URL. Lighthouse cubre el requisito de auditoría automática con captura de resultado. Si el docente pide la vista de WAVE, se corre sobre la misma URL sin cambiar código.</p>
+<p class="small">Referencia: W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Recomendación, 5 de octubre de 2023. https://www.w3.org/TR/WCAG22/</p>
+</body>
+</html>

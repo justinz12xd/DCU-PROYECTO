@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Términos y política de privacidad v1.0</title>
+<link rel="stylesheet" href="informe.css">
+</head>
+<body>
+<header class="cover">
+<p class="meta">Plataforma Integral de Empleo y Centro de Negocios ULEAM · Prototipo académico IS-701<br>Versión 1.0 · 16 de diciembre de 2026 · Entregado por Cesar para que Derliz lo publique en las casillas</p>
+<h1>Términos y política de privacidad</h1>
+<p class="meta">Texto simulado, alineado con los principios de la Ley Orgánica de Protección de Datos Personales del Ecuador. No es un contrato de la universidad. Las casillas no van premarcadas.</p>
+</header>
+
+<div class="note">
+<p>En el prototipo solo se usan datos ficticios. Está prohibido escribir cédula, correo, teléfono o documentos de una persona o empresa reales. El contacto <code>privacidad@example.org</code> es simulado.</p>
+</div>
+
+<h2>1. Términos y condiciones · versión 1.0</h2>
+<p>Este prototipo sirve para el curso IS-701 de la carrera de Ingeniería de Software de la ULEAM. Muestra cómo funcionaría la Etapa 1 del Modelo de Gestión: cuenta, verificación de empresa, perfil, hoja de vida, vacantes y seguimiento.</p>
+<ul>
+<li>Hay tres roles de prueba: candidato (estudiante o graduado), empresa y administración.</li>
+<li>Crear el perfil, generar la hoja de vida y postular es gratuito para el graduado. El prototipo no cobra.</li>
+<li>La empresa no publica vacantes hasta que su expediente esté en estado Aprobada. La revisión simulada se comunica con un máximo de 48 horas laborables.</li>
+<li>La hoja de vida se comparte con la empresa de esa postulación cuando la persona confirma el envío. No se reparte a todas las empresas del directorio.</li>
+<li>La demostración guarda los cambios en el navegador. Restablecer la demo borra ese guardado local. El portal con cuenta usa el proyecto de Supabase del equipo y sigue siendo un entorno de prueba.</li>
+<li>La verificación de correo es simulada. Un mensaje de la demo no es un correo de la ULEAM.</li>
+<li>No está permitido subir datos personales reales ni documentos reales.</li>
+</ul>
+<p>Si se deja de usar el prototipo al cerrar el curso, las cuentas de prueba se eliminan con el proyecto. Esta versión 1.0 reemplaza cualquier texto más corto que haya quedado en una pantalla.</p>
+
+<h2>2. Política de uso de datos · versión 1.0</h2>
+<h3>Responsable</h3>
+<p>En la simulación, el responsable del tratamiento es la coordinación de empleo de la ULEAM. En la práctica de este curso, el tratamiento lo opera el equipo del prototipo, con fines académicos.</p>
+<h3>Qué datos pide</h3>
+<p>Identificación y contacto de prueba, tipo de usuario, formación, competencias, certificados en PDF, datos de la empresa, RUC de prueba, documentos de la empresa y el historial de postulaciones. No se piden datos de salud, religión, origen étnico, orientación ni otros atributos protegidos. El prototipo no decide una contratación con un modelo automático.</p>
+<h3>Para qué</h3>
+<p>Crear la cuenta, verificar a la empresa, armar la hoja de vida, publicar y postular, y mostrar a la coordinación un tablero básico. No se usan para publicidad ni se venden.</p>
+<h3>Base</h3>
+<p>El consentimiento. Hay dos casillas distintas: términos y política de datos. Ninguna viene marcada. Sin las dos, no se crea la cuenta. Cada aceptación guarda la versión 1.0 y la fecha.</p>
+<h3>Quién los ve</h3>
+<p>La persona ve lo suyo. La empresa ve la hoja de vida de quien postuló a su vacante, después de la confirmación. La coordinación ve expedientes, vacantes y el tablero. En la demo, el archivo no sale del navegador: solo se conserva el nombre. En el portal, los PDF van a un almacén privado del proyecto de Supabase, en la región us-east-1, bajo el identificador de la cuenta de prueba.</p>
+<h3>Cuánto tiempo</h3>
+<p>En la demo, hasta que la persona restablece la demostración o borra los datos del navegador. En el portal de prueba, hasta que el equipo cierra el proyecto del curso. No hay un archivo histórico de producción.</p>
+<h3>Derechos</h3>
+<p>La persona puede pedir acceso, rectificación, eliminación, oposición o la retirada del consentimiento. En la simulación se escribe a <code>privacidad@example.org</code>. Retirar el consentimiento impide seguir usando la cuenta de prueba. No borra, por sí solo, una postulación que la empresa ya haya descargado dentro de la simulación: esa copia también es ficticia y se elimina al restablecer la demo o al cerrar el proyecto.</p>
+<h3>Encargado técnico</h3>
+<p>Supabase guarda cuentas, perfiles y archivos del portal de prueba. Vercel publica la página y la API. Ninguna de las dos claves privadas está en el repositorio ni en el navegador. La clave anónima del navegador solo abre lo que las políticas de fila permiten.</p>
+
+<h2>3. Cómo debe verse en la pantalla</h2>
+<ul>
+<li>Dos casillas, vacías al entrar.</li>
+<li>Cada una abre este texto, con el rótulo «Leer el texto v1.0».</li>
+<li>El botón de crear cuenta no sigue si falta una casilla. El mensaje queda junto a la casilla: «Debes aceptar los términos y condiciones y la política de privacidad para continuar.»</li>
+<li>La pantalla «Términos y privacidad» muestra la versión 1.0 completa, no una sola frase.</li>
+</ul>
+<p class="small">Este texto lo redacta Cesar. Publicarlo en <code>web/src/access.jsx</code> y en la demo corresponde a Derliz, para no mezclar el carril de documentación con el de las pantallas.</p>
+</body>
+</html>
