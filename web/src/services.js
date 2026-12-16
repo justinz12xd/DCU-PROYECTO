@@ -67,17 +67,78 @@ export async function health() {
   return response.ok && body.status==='ok' && body.supabase==='ok'
 }
 
-export async function decide(id,status) {
-  if (!api) throw Error('Falta configurar VITE_API_URL.')
+async function token() {
   const {session} = unwrap(await client.auth.getSession())
   if (!session) throw Error('Vuelve a iniciar sesión.')
-  const response=await fetch(api.replace(/\/+$/,'')+'/companies/'+encodeURIComponent(id)+'/status',{
-    method:'PATCH',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-    body:JSON.stringify({status})
+  return session.access_token
+}
+
+// detail puede ser un texto o un mapa {campo: mensaje} cuando falla la validación.
+async function callApi(path, options={}) {
+  if (!api) throw Error('Falta configurar VITE_API_URL.')
+  const response = await fetch(api.replace(/\/+$/,'')+path, {
+    method: options.method || 'GET',
+    headers: {
+      Authorization: 'Bearer '+await token(),
+      ...(options.body ? {'Content-Type': 'application/json'} : {}),
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
   })
-  const data=await response.json()
-  if (!response.ok || data.id!==id || data.status!==status) throw Error(typeof data.detail==='string'?data.detail:'No se confirmó el cambio.')
+  const data = await response.json().catch(()=>({}))
+  if (!response.ok) {
+    const detail = data.detail
+    if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
+      throw Object.assign(Error('Revisa los campos marcados.'), {fields: detail})
+    }
+    throw Error(typeof detail === 'string' ? detail : 'No se pudo completar la acción.')
+  }
   return data
+}
+
+export async function decide(id,status) {
+  const data = await callApi('/companies/'+encodeURIComponent(id)+'/status', {method:'PATCH', body:{status}})
+  if (data.id!==id || data.status!==status) throw Error('No se confirmó el cambio.')
+  return data
+}
+
+export function publishVacancy(body) {
+  return callApi('/vacancies', {method:'POST', body})
+}
+
+export function moveApplication(id, status) {
+  return callApi('/applications/'+encodeURIComponent(id)+'/status', {method:'PATCH', body:{status}})
+}
+
+export function moderateVacancy(id, status) {
+  return callApi('/vacancies/'+encodeURIComponent(id)+'/status', {method:'PATCH', body:{status}})
+}
+
+export function loadMetrics() {
+  return callApi('/admin/metrics')
+}
+
+export async function myCompany(ownerId) {
+  return unwrap(await client.from('companies').select('id,status,legal_name').eq('owner_id', ownerId).maybeSingle())
+}
+
+export async function listVacancies() {
+  const rows = unwrap(await client.from('vacancies').select('id,title,city,modality,status,company_id').order('created_at', {ascending:false}))
+  if (!Array.isArray(rows)) throw Error('No se pudieron consultar las vacantes.')
+  return rows
+}
+
+export async function listApplications() {
+  const rows = unwrap(await client.from('applications').select('id,status,candidate_id,vacancies(title)').order('created_at', {ascending:false}))
+  if (!Array.isArray(rows)) throw Error('No se pudieron consultar las postulaciones.')
+  const ids = [...new Set(rows.map(row => row.candidate_id))]
+  const people = ids.length ? unwrap(await client.from('candidate_profiles').select('user_id,first_names,last_names').in('user_id', ids)) : []
+  const names = Object.fromEntries((people || []).map(person => [person.user_id, [person.first_names, person.last_names].filter(Boolean).join(' ')]))
+  return rows.map(row => ({
+    id: row.id,
+    status: row.status,
+    vacancy: row.vacancies?.title || 'Vacante',
+    candidate: names[row.candidate_id] || 'Candidato '+row.candidate_id.slice(0, 8),
+  }))
 }
 
 function storage(profile) {

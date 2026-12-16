@@ -1,7 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ArrowRight,Check,Download,FileText,LogOut,RefreshCw,Upload} from 'lucide-react'
-import {client,hasApi,health,account,missingConsents,accept,version,files,upload,download,listCompanies,decide} from './services'
+import {client,hasApi,health,account,missingConsents,accept,version,files,upload,download,listCompanies,decide,publishVacancy,moveApplication,moderateVacancy,loadMetrics,myCompany,listVacancies,listApplications} from './services'
 import {Access,Notice,Policies,demo,policies} from './access'
 import {Landing} from './landing'
 import {Fill,PageSkeleton,Rows,morph} from './ui'
@@ -38,7 +38,7 @@ function Documents({profile}){
       <span role="status">{msg}</span>
       <button className="btn" aria-disabled={busy}><Upload/>{busy?'Subiendo…':'Guardar PDF'}</button>
     </form>
-    <div className="stack tight"><p>{company?'Guardar los documentos no crea el expediente. Para publicar necesitas la aprobación, que tarda hasta 48 horas laborables desde la solicitud.':'Solo tú y la administración pueden ver tus archivos. La hoja de vida y las postulaciones están en la demo.'}</p>
+    <div className="stack tight"><p>{company?'Guardar los documentos no crea el expediente. Publicar una vacante espera a que la administración apruebe la empresa.':'Solo tú y la administración pueden ver tus archivos. La hoja de vida y las postulaciones están en la demo.'}</p>
     <a className="link" href={demo}>Probar el flujo completo<ArrowRight/></a></div></aside></div>
 }
 
@@ -74,6 +74,115 @@ function Admin(){
     {!shown.length&&!busy&&<p>{rows.length?'No hay empresas en este estado.':'No hay expedientes visibles para este perfil.'}</p>}</div>
     {ask&&<Confirm title={`${decisions[ask.status][0]}: ${name(ask.row)}`} text={decisions[ask.status][2]} action={decisions[ask.status][0]} tone={decisions[ask.status][1]} onYes={()=>change(ask.row.id,ask.status)} onClose={()=>request(null)}/>}
   </section>
+}
+
+const metricGroups=[
+  ['users','Personas',[['candidato','Candidatos'],['empresa','Empresas'],['administrador','Administración']]],
+  ['companies','Expedientes',[['Pendiente','Pendientes'],['Aprobada','Aprobados'],['Rechazada','Rechazados']]],
+  ['vacancies','Vacantes',[['Publicada','Publicadas'],['Retirada','Retiradas']]],
+  ['applications','Postulaciones',[['Enviada','Enviadas'],['En revisión','En revisión'],['Entrevista','Entrevista'],['Aceptada','Aceptadas'],['Rechazada','Rechazadas']]],
+]
+function Metrics(){
+  const [data,set]=useState(null),[error,fail]=useState('')
+  useEffect(()=>{loadMetrics().then(body=>{if(!body?.users)throw Error('No se pudieron leer los indicadores.');set(body)}).catch(e=>fail(e.message))},[])
+  return <section className="paper stack"><h2>Indicadores</h2>
+    {error&&<Notice>{error}</Notice>}
+    {!error&&!data&&<Rows n={1}/>}
+    {data&&metricGroups.map(([key,title,items])=><div key={key}><h3>{title}</h3><div className="stats" role="group" aria-label={title}>{items.map(([name,label])=><div className="stat" key={name}><span>{label}</span><b>{data[key]?.[name]??0}</b></div>)}</div></div>)}
+  </section>
+}
+
+const vacancyMoves={Publicada:['Retirada','Retirar','Deja de verse en la búsqueda.'],Retirada:['Publicada','Reponer','Vuelve a la búsqueda.']}
+function VacancyModeration(){
+  const [rows,set]=useState([]),[error,fail]=useState(''),[busy,wait]=useState(false),[ask,request]=useState(null),[notice,notify]=useState('')
+  async function refresh(){fail('');try{set(await listVacancies())}catch{fail('No se pudieron consultar las vacantes.')}}
+  useEffect(()=>{refresh()},[])
+  async function change(id,status){
+    fail('');wait(true);notify('')
+    try{const updated=await moderateVacancy(id,status);set(rows.map(row=>row.id===id?{...row,status:updated.status}:row));notify('Vacante actualizada.')}
+    catch(e){fail(e.message)}finally{wait(false)}
+  }
+  return <section className="paper stack"><div className="between"><h2>Moderación de vacantes</h2><button type="button" className="link" onClick={refresh}><RefreshCw/>Actualizar</button></div>
+    {!hasApi&&<Notice>Configura VITE_API_URL para moderar vacantes.</Notice>}
+    {error&&<Notice>{error}</Notice>}<div role="status">{notice}</div>
+    <div>{rows.map(row=>{const [status,label,text]=vacancyMoves[row.status]||[];return <div className="item" key={row.id}><div><strong>{row.title}</strong><p>{[row.city,row.modality].filter(Boolean).join(' · ')}</p></div>
+      <span className={'badge '+(row.status==='Publicada'?'ok':'stop')}>{row.status}</span>
+      {status&&<button type="button" className="btn secondary" disabled={!hasApi} aria-disabled={busy} onClick={()=>busy||request({row,status,label,text})}>{label}</button>}</div>})}</div>
+    {!rows.length&&<p>No hay vacantes para moderar.</p>}
+    {ask&&<Confirm title={`${ask.label}: ${ask.row.title}`} text={ask.text} action={ask.label} tone="secondary" onYes={()=>change(ask.row.id,ask.status)} onClose={()=>request(null)}/>}
+  </section>
+}
+
+const applicationMoves={
+  Enviada:[['En revisión','Pasar a revisión','secondary'],['Rechazada','Rechazar','']],
+  'En revisión':[['Entrevista','Pasar a entrevista','secondary'],['Rechazada','Rechazar','']],
+  Entrevista:[['Aceptada','Aceptar','approve'],['Rechazada','Rechazar','']],
+}
+function FieldError({name,fields}){return fields[name]?<small id={name+'-error'}>{fields[name]}</small>:null}
+function invalid(name,fields){return fields[name]?{'aria-invalid':true,'aria-describedby':name+'-error'}:{}}
+function CompanyWork({profile}){
+  const [company,setCompany]=useState(undefined),[offers,setOffers]=useState([]),[posts,setPosts]=useState([]),[error,fail]=useState(''),[notice,notify]=useState(''),[fields,setFields]=useState({}),[busy,wait]=useState(false),[ask,request]=useState(null)
+  async function refresh(){
+    const [mine,applications,vacancies]=await Promise.all([myCompany(profile.id),listApplications(),listVacancies()])
+    setCompany(mine)
+    setPosts(applications)
+    setOffers(mine?vacancies.filter(row=>row.company_id===mine.id):[])
+  }
+  useEffect(()=>{refresh().catch(()=>fail('No se pudieron consultar las vacantes o las postulaciones.'))},[])
+  async function publish(e){
+    e.preventDefault()
+    if(busy)return
+    const form=e.currentTarget,data=new FormData(form),text=name=>String(data.get(name)||'').trim()
+    const money=name=>{const value=text(name);return value===''?null:value}
+    const body={title:text('title'),description:text('description'),city:text('city'),modality:text('modality')||'Presencial',area:text('area'),salary_min:money('salary_min'),salary_max:money('salary_max'),closes_on:text('closes_on')||null}
+    const local={}
+    for (const name of ['salary_min','salary_max']) if (body[name]!==null && !/^[0-9]+(\.[0-9]{1,2})?$/.test(body[name])) local[name]='Ingresa un monto entre 0 y 100000 con máximo 2 decimales.'
+    setFields(local)
+    if (Object.keys(local).length) return
+    wait(true);fail('');notify('')
+    try{const created=await publishVacancy(body);setOffers(rows=>[created,...rows.filter(row=>row.id!==created.id)]);form.reset();notify('Vacante publicada.')}
+    catch(e){if(e.fields)setFields(e.fields);else fail(e.message)}finally{wait(false)}
+  }
+  async function move(id,status){
+    fail('');wait(true);notify('')
+    try{const updated=await moveApplication(id,status);setPosts(rows=>rows.map(row=>row.id===id?{...row,status:updated.status}:row));notify('Postulación actualizada.')}
+    catch(e){fail(e.message)}finally{wait(false)}
+  }
+  const approved=company?.status==='Aprobada'
+  return <div className="stack">
+    {error&&<Notice>{error}</Notice>}
+    <div role="status">{notice}</div>
+    <section className="paper stack"><h2>Publicar vacante</h2>
+      {company===undefined?error?null:<Rows n={1}/>:approved?<>
+        {!hasApi&&<Notice>Configura VITE_API_URL para publicar.</Notice>}
+        <form className="stack" onSubmit={publish}><Fill/>
+          <label className="field">Cargo<input name="title" required maxLength={120} autoComplete="off" {...invalid('title',fields)}/><FieldError name="title" fields={fields}/></label>
+          <label className="field">Descripción<textarea name="description" required maxLength={5000} rows={5} {...invalid('description',fields)}/><FieldError name="description" fields={fields}/></label>
+          <div className="fields">
+            <label className="field">Ciudad<input name="city" maxLength={80} autoComplete="address-level2"/></label>
+            <label className="field">Modalidad<select name="modality" defaultValue="Presencial"><option>Presencial</option><option>Híbrido</option><option>Remoto</option></select></label>
+          </div>
+          <label className="field">Área<input name="area" maxLength={80} autoComplete="off"/></label>
+          <div className="fields">
+            <label className="field">Salario mínimo USD<input name="salary_min" inputMode="decimal" autoComplete="off" {...invalid('salary_min',fields)}/><FieldError name="salary_min" fields={fields}/></label>
+            <label className="field">Salario máximo USD<input name="salary_max" inputMode="decimal" autoComplete="off" {...invalid('salary_max',fields)}/><FieldError name="salary_max" fields={fields}/></label>
+          </div>
+          <label className="field">Cierre<input name="closes_on" type="date" {...invalid('closes_on',fields)}/><FieldError name="closes_on" fields={fields}/></label>
+          <button className="btn" disabled={!hasApi} aria-disabled={busy}>{busy?'Publicando…':'Publicar vacante'}</button>
+        </form>
+      </>: <p>{company?`Tu empresa está ${company.status}. Podrás publicar cuando la administración la deje en Aprobada.`:'Todavía no hay un expediente de empresa en esta cuenta. Cuando exista y esté Aprobada, el formulario aparece aquí.'}</p>}
+    </section>
+    {approved&&<section className="paper stack"><h2>Mis vacantes</h2>
+      <div>{offers.map(row=><div className="item" key={row.id}><div><strong>{row.title}</strong><p>{[row.city,row.modality].filter(Boolean).join(' · ')}</p></div><span className={'badge '+(row.status==='Publicada'?'ok':'stop')}>{row.status}</span></div>)}</div>
+      {!offers.length&&<p>Todavía no publicas vacantes.</p>}
+    </section>}
+    {approved&&<section className="paper stack"><h2>Postulaciones</h2>
+      <div>{posts.map(row=><div className="item" key={row.id}><div><strong>{row.candidate}</strong><p>{row.vacancy}</p></div><span className="badge">{row.status}</span>
+        <div className="actions">{(applicationMoves[row.status]||[]).map(([status,label,tone])=><button type="button" className={'btn '+tone} key={status} disabled={!hasApi} aria-disabled={busy} onClick={()=>busy||request({row,status,label})}>{label}</button>)}</div></div>)}</div>
+      {!posts.length&&<p>Todavía no hay postulaciones.</p>}
+      {ask&&<Confirm title={`${ask.label}: ${ask.row.candidate}`} text={`${ask.row.vacancy} pasará a ${ask.status}.`} action={ask.label} tone={applicationMoves[ask.row.status]?.find(move=>move[0]===ask.status)?.[2]||''} onYes={()=>move(ask.row.id,ask.status)} onClose={()=>request(null)}/>}
+    </section>}
+  </div>
 }
 
 const Legal=()=><section className="wrap pad"><div className="paper form stack"><h1>Términos y privacidad</h1><small>Versión {version}</small>{policies.map(p=><div className="stack tight" key={p.id}><h2>{p.title}</h2><p>{p.text}</p></div>)}<a className="link" href="#inicio">Volver al inicio</a></div></section>
@@ -147,7 +256,7 @@ function App(){
       {!api&&<Notice>No hay conexión con el servicio. Los cambios pueden fallar; intenta más tarde.</Notice>}
       {ready?pending?<form className="paper form stack" onSubmit={consent}><h1>Completa tu registro</h1><p>Marca las dos casillas para entrar a tu espacio.</p><Fill/><Policies/><button className="btn">Guardar y continuar</button></form>:
         <><div className="stack tight"><h1>{profile.name}</h1><p>{roleNames[profile.role]}{profile.name!==profile.email&&`, ${profile.email}`}</p></div>
-        {profile.role==='administrador'?<Admin/>:<Documents profile={profile}/>}</>:null}
+        {profile.role==='administrador'?<><Admin/><Metrics/><VacancyModeration/></>:profile.role==='empresa'?<><Documents profile={profile}/><CompanyWork profile={profile}/></>:<Documents profile={profile}/>}</>:null}
     </div>:access?<Access key={route} route={route}/>:<Landing/>}
     </main>
   </>

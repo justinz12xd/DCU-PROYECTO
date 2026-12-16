@@ -14,16 +14,24 @@ try {
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   const who={id:'test',email:'admin@example.org',user_metadata:{}}
-  let patched=false,signup,consents
+  let patched=false,signup,consents,published,role='administrador'
+  const metrics={users:{candidato:2,empresa:1,administrador:1},companies:{Pendiente:1,Aprobada:0,Rechazada:0},vacancies:{Publicada:0,Retirada:0},applications:{Enviada:0,'En revisión':0,Entrevista:0,Aceptada:0,Rechazada:0}}
   await page.route('https://*.invalid/**',async req=>{
     const url=new URL(req.request().url())
     const key=url.pathname.split('/').pop()
-    let json={health:{status:'ok',supabase:'ok'},user:who,token:{access_token:'test-token',refresh_token:'test',expires_in:3600,token_type:'bearer',user:who},profiles:{role:'administrador'},consents:[{documento:'terminos'},{documento:'privacidad'}],companies:[{id:'abc',status:'Pendiente',legal_name:'Empresa de prueba',ruc:'1234567890123'}]}[key]
+    let json={health:{status:'ok',supabase:'ok'},user:who,token:{access_token:'test-token',refresh_token:'test',expires_in:3600,token_type:'bearer',user:who},profiles:{role},consents:[{documento:'terminos'},{documento:'privacidad'}],companies:url.search.includes('owner_id')?{id:'abc',status:'Aprobada',legal_name:'Empresa de prueba'}:[{id:'abc',status:'Pendiente',legal_name:'Empresa de prueba',ruc:'1234567890123'}],vacancies:role==='administrador'?[{id:'vac-9',title:'Oferta vieja',city:'Manta',modality:'Remoto',status:'Publicada',company_id:'abc'}]:[],applications:role==='empresa'?[{id:'app-1',status:'Enviada',candidate_id:'cand-1',vacancies:{title:'Analista de datos'}}]:[],candidate_profiles:[{user_id:'cand-1',first_names:'Ana',last_names:'Ríos'}]}[key]
+    if(key==='metrics')json=metrics
+    if(key==='vacancies'&&req.request().method()==='POST'){
+      published=req.request().postDataJSON()
+      json={id:'vac-1',company_id:'abc',status:'Publicada',city:'',modality:'Presencial',area:'',...published}
+    }
     if(key==='signup'){signup=req.request().postDataJSON();json={access_token:'test-token',refresh_token:'test',expires_in:3600,token_type:'bearer',user:who}}
     if(key==='consents'&&req.request().method()==='POST')consents=req.request().postDataJSON()
     if(key==='status'){
-      patched=req.request().method()==='PATCH'&&req.request().headers().authorization==='Bearer test-token'&&req.request().postDataJSON().status==='Aprobada'
-      json={id:'abc',status:'Aprobada'}
+      const body=req.request().postDataJSON()
+      const allowed=req.request().method()==='PATCH'&&req.request().headers().authorization==='Bearer test-token'
+      if(url.pathname.includes('/companies/'))patched=allowed&&body.status==='Aprobada'
+      json={id:url.pathname.split('/').at(-2),status:body.status}
     }
     await req.fulfill({json:json||{},headers:{'Access-Control-Allow-Origin':'*'}})
   })
@@ -84,6 +92,31 @@ try {
   await page.getByRole('button',{name:/^Aprobadas/}).click()
   await page.getByText('Empresa de prueba',{exact:true}).waitFor()
   await page.getByText('RUC 1234567890123',{exact:true}).waitFor()
+  await page.getByRole('heading',{name:'Indicadores'}).waitFor()
+  await page.getByRole('group',{name:'Personas'}).getByText('2',{exact:true}).waitFor()
+  await page.getByRole('heading',{name:'Moderación de vacantes'}).waitFor()
+  await page.getByRole('button',{name:'Retirar'}).click()
+  await page.getByRole('dialog').getByRole('button',{name:'Retirar'}).click()
+  await page.getByText('Vacante actualizada.').waitFor()
+  await page.getByText('Retirada',{exact:true}).waitFor()
+  role='empresa'
+  await page.getByRole('button',{name:'Cerrar sesión'}).click()
+  await page.getByRole('banner').getByRole('link',{name:'Iniciar sesión'}).click()
+  await page.fill('[name=email]','empresa@example.org')
+  await page.fill('[name=password]','test')
+  await page.click('form button.btn')
+  await page.getByRole('heading',{name:'Publicar vacante'}).waitFor()
+  await page.getByLabel('Cargo').fill('Pasantía de diseño')
+  await page.getByLabel('Descripción').fill('Acompañar al equipo en piezas para la feria de empleo.')
+  await page.getByRole('button',{name:'Publicar vacante'}).click()
+  await page.getByText('Vacante publicada.').waitFor()
+  await page.locator('section',{has:page.getByRole('heading',{name:'Mis vacantes'})}).getByText('Pasantía de diseño',{exact:true}).waitFor()
+  assert.equal(published.title,'Pasantía de diseño')
+  assert.equal(published.modality,'Presencial')
+  await page.getByRole('button',{name:'Pasar a revisión'}).click()
+  await page.getByRole('dialog').getByRole('button',{name:'Pasar a revisión'}).click()
+  await page.getByText('Postulación actualizada.').waitFor()
+  await page.getByText('En revisión',{exact:true}).waitFor()
   await page.goto('http://127.0.0.1:5191/demo/index.html')
   await page.click('[data-act="demo:0"]')
   await page.waitForSelector('.candidate')
