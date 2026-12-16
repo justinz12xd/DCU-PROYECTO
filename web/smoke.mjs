@@ -128,6 +128,13 @@ try {
   await page.goto('http://127.0.0.1:5191/demo/index.html')
   await page.click('[data-act="demo:0"]')
   await page.waitForSelector('.candidate')
+  await page.getByRole('dialog',{name:'Perfil de Candidato'}).waitFor()
+  await page.getByRole('button',{name:'Siguiente',exact:true}).click()
+  await page.getByRole('heading',{name:'Mi inicio'}).waitFor()
+  await page.getByRole('button',{name:'Cerrar tutorial'}).click()
+  await page.getByRole('button',{name:'Tutorial'}).click()
+  await page.getByRole('heading',{name:'Perfil de Candidato'}).waitFor()
+  await page.getByRole('button',{name:'Cerrar tutorial'}).click()
   assert.deepEqual(errors,[])
   console.log('OK: portal, PATCH autenticado simulado y demo local')
 }finally{await browser?.close();await server.close()}
