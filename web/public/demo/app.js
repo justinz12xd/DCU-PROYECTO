@@ -17,10 +17,7 @@ const apps=[[0,3,1],[7,0,0],[7,1,2]].map(([user,job,state],id)=>({id,user,job,st
 return {users,jobs,apps,logs:['Mar Abierto solicitó verificación','Costa Lab publicó una oferta'],current:null}
 }
 let db=JSON.parse(localStorage.getItem(key)||'null')||seed(),me,path,id,part,filters={},draft={},next='',timer,tableState={},selected=0
-const guideKey='uleam.demo.guia'
-let guideSeen={},guideStep=0,offerGuide=false,touring=false
-try{guideSeen=JSON.parse(localStorage.getItem(guideKey)||'{}')}catch{}
-function rememberGuide(role){guideSeen[role]=true;try{localStorage.setItem(guideKey,JSON.stringify(guideSeen))}catch{}}
+let guideStep=0,touring=false,glide=0
 const user=n=>db.users[n],job=n=>db.jobs[n],mine=()=>db.jobs.filter(j=>j.owner===me.id),received=()=>db.apps.filter(a=>job(a.job).owner===me.id),live=j=>j.status==='Activa'&&user(j.owner).status==='Aprobada'&&!user(j.owner).blocked
 function save(log){if(log)db.logs.unshift(log);localStorage.setItem(key,JSON.stringify(db))}
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;timer=setTimeout(()=>$('#toast').textContent='',4400)}
@@ -171,7 +168,6 @@ let html=page(),start=path==='home'||path==='login'
 $('#app').innerHTML=me?`<div class="account ${me.role==='A'?'admin':me.role==='E'?'company':'candidate'}"><aside class="sidebar stack">${brand()}<span class="eyebrow">${roles[me.role]}</span>${tourBtn()}<nav class="stack tight" aria-label="Principal">${nav()}</nav>${who()}</aside><div class="publicbar mobile"><div class="wrap between">${brand()}${tourBtn()}${menuBtn}</div></div><main tabindex="-1" id="contenido"><div class="stack">${back()}${html}</div></main></div>`:publicHeader()+`<main tabindex="-1" id="contenido" class="${start?'':'wrap stack pad'}">${start?'':back()}${html}</main>`
 icons();document.title=($('h1')?.textContent||'Empleo')+' · ULEAM';$('#contenido').focus({preventScroll:true});window.scrollTo(0,0)
 if(touring&&me)openGuide(guideStep)
-else if(offerGuide&&me){offerGuide=false;touring=true;openGuide(0)}
 }
 // Redibuja la misma pantalla sin perder el lugar: mantiene el scroll, devuelve el foco al control y anuncia el resultado.
 function redraw(){
@@ -192,21 +188,59 @@ const intro=me.role==='E'&&me.status!=='Aprobada'
 :'Cada paso es una sección de la barra de este perfil.'
 return [{title:'Perfil de '+roles[me.role],text:intro}].concat(entries().map(([to,title])=>({to,title,text:guideText[me.role][to]||'Abre esta sección desde la barra.'})))
 }
-function endGuide(){touring=false;$$('.tour-target').forEach(n=>n.classList.remove('tour-target'));$('#tour-root')?.remove()}
+function endGuide(){touring=false;cancelAnimationFrame(glide);$$('.tour-target').forEach(n=>n.classList.remove('tour-target'));$('#tour-root')?.remove()}
+const edge=16,gap=14
+function stops(target,ch){
+const raw=target.getBoundingClientRect()
+if(raw.height<8||target.closest('.sidebar'))return [scrollY]
+const absTop=raw.top+scrollY,h=raw.height,maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight)
+const clamp=y=>Math.min(maxScroll,Math.max(0,y))
+if(target.querySelector('.pin')&&h>innerHeight*1.4)return [clamp(absTop+h-innerHeight)]
+const room=innerHeight-edge*2-ch-gap
+if(h<=room)return [clamp(absTop-Math.max(edge,(innerHeight-(h+gap+ch))/2))]
+const leftover=innerHeight-edge-h
+if(leftover>=ch+gap)return [clamp(absTop-edge)]
+return [clamp(absTop-edge),clamp(absTop-(innerHeight-edge-ch-gap-h))]
+}
+function glideTo(points){
+cancelAnimationFrame(glide)
+const path=[scrollY,...points]
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,path.at(-1));return}
+const legs=[]
+for(let i=0;i<path.length-1;i++)if(Math.abs(path[i+1]-path[i])>=2)legs.push([path[i],path[i+1]])
+if(!legs.length)return
+const distance=legs.reduce((sum,[a,b])=>sum+Math.abs(b-a),0)
+const duration=Math.min(2400,Math.max(1100,distance*0.8)),t0=performance.now(),ease=t=>(1-Math.cos(Math.PI*t))/2
+const tick=now=>{
+const p=Math.min(1,(now-t0)/duration)
+let left=ease(p)*distance,y=legs.at(-1)[1]
+for(const [a,b] of legs){const span=Math.abs(b-a);if(left<=span){y=a+(b-a)*(span?left/span:1);break}left-=span}
+scrollTo(0,y)
+if(p<1)glide=requestAnimationFrame(tick)
+}
+glide=requestAnimationFrame(tick)
+}
 function tourAnchor(current){
 const main=$('#contenido')
 if(!current?.to){const side=$('.sidebar');if(side&&side.getBoundingClientRect().width>40)return side}
 return main||document.querySelector(`nav a[href="#${current?.to}"]`)
 }
 function tourSpot(target,card){
-const raw=target.getBoundingClientRect(),ch=card?.offsetHeight||190,cw=card?.offsetWidth||Math.min(420,innerWidth-32),gap=12
-const left=Math.min(Math.max(16,raw.left),innerWidth-cw-16)
-const holeLeft=Math.max(8,raw.left),holeRight=Math.min(innerWidth-8,raw.right)
-let cardTop=raw.top-ch-gap,holeTop=Math.max(8,raw.top),holeBottom=Math.min(innerHeight-8,raw.bottom)
-if(cardTop<12){const below=Math.min(raw.bottom,innerHeight-8)+gap;cardTop=below+ch<=innerHeight-8?below:Math.max(12,innerHeight-ch-12)}
-if(cardTop<holeBottom&&cardTop+ch>holeTop){if(cardTop<=holeTop)holeTop=cardTop+ch+gap;else holeBottom=cardTop-gap}
-if(holeBottom<holeTop+48)holeBottom=Math.min(innerHeight-8,holeTop+48)
-return {cardTop,cardLeft:left,rect:{top:holeTop,left:holeLeft,width:Math.max(48,holeRight-holeLeft),height:Math.max(48,holeBottom-holeTop)}}
+const raw=target.getBoundingClientRect(),ch=card?.offsetHeight||210,cw=card?.offsetWidth||Math.min(420,innerWidth-32)
+const visTop=Math.max(edge,raw.top),visBottom=Math.min(innerHeight-edge,raw.bottom)
+const visLeft=Math.max(edge,raw.left),visRight=Math.min(innerWidth-edge,raw.right)
+const below=innerHeight-edge-visBottom,above=visTop-edge
+let cardTop,cardLeft=Math.min(Math.max(edge,raw.left),innerWidth-cw-edge)
+if(below>=ch+gap)cardTop=visBottom+gap
+else if(above>=ch+gap)cardTop=visTop-ch-gap
+else cardTop=below>=above?Math.max(edge,innerHeight-ch-edge):edge
+let holeTop=visTop,holeBottom=visBottom,holeLeft=visLeft,holeRight=visRight
+if(cardTop<holeBottom&&cardTop+ch>holeTop&&cardLeft<holeRight&&cardLeft+cw>holeLeft){
+if(cardTop<=holeTop)holeTop=Math.min(holeBottom-48,cardTop+ch+gap)
+else holeBottom=Math.max(holeTop+48,cardTop-gap)
+}
+if(holeBottom<holeTop+48)holeBottom=Math.min(innerHeight-edge,holeTop+48)
+return {cardTop,cardLeft,rect:{top:holeTop,left:holeLeft,width:Math.max(48,holeRight-holeLeft),height:Math.max(48,holeBottom-holeTop)}}
 }
 function paintTour(){
 const root=$('#tour-root'),current=guideSteps()[guideStep],target=tourAnchor(current),card=root?.querySelector('.tour-card')
@@ -230,12 +264,11 @@ if(!me)return
 const steps=guideSteps(),i=Math.max(0,Math.min(step??0,steps.length-1)),current=steps[i]
 guideStep=i;touring=true;confirmAction=null
 const anchor=tourAnchor(current)
-if(anchor){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;scrollTo({top:Math.max(0,anchor.getBoundingClientRect().top+scrollY-Math.min(220,innerHeight*0.32)),behavior:reduce?'auto':'smooth'})}
 let root=$('#tour-root');if(!root){root=document.createElement('div');root.id='tour-root';document.body.appendChild(root)}
 root.innerHTML=`<div class="tour-shade"></div><div class="tour-shade"></div><div class="tour-shade"></div><div class="tour-shade"></div><div class="tour-ring"></div><div class="tour-card" role="dialog" aria-labelledby="dialog-title" style="visibility:hidden"><div class="stack"><div class="between"><h2 id="dialog-title" tabindex="-1">${esc(current.title)}</h2>${btn('Cerrar','guide:close','x','link')}</div><p>${esc(current.text)}</p><p class="eyebrow">${i+1} de ${steps.length}</p>${actions(i?btn('Anterior','guide:prev','arrow-left','btn secondary'):'',i<steps.length-1?btn('Siguiente','guide:next','arrow-right'):btn('Listo','guide:close','check'),btn('Cerrar tour','guide:close','','link'))}</div></div>`
-icons();paintTour();requestAnimationFrame(paintTour);$('#dialog-title')?.focus({preventScroll:true});rememberGuide(me.role)
+icons();if(anchor)glideTo(stops(anchor,root.querySelector('.tour-card')?.offsetHeight||210));paintTour();requestAnimationFrame(paintTour);$('#dialog-title')?.focus({preventScroll:true})
 }
-function enter(n){if(user(n).blocked)return toast('La cuenta está suspendida.');offerGuide=!guideSeen[user(n).role];db.current=n;save();draft={};filters={};tableState={};let target=user(n).role==='C'&&next?next:'home';next='';go(target)}
+function enter(n){if(user(n).blocked)return toast('La cuenta está suspendida.');db.current=n;save();draft={};filters={};tableState={};let target=user(n).role==='C'&&next?next:'home';next='';go(target)}
 function update(msg,to,log=true){save(log?msg:null);toast(msg);go(to)}
 async function digest(str){let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('')}
 function ced(s){if(!/^\d{10}$/.test(s)||+s.slice(0,2)<1||+s.slice(0,2)>24||+s[2]>5)return false;return [...s].reduce((sum,d,i)=>{let v=d*(i%2?1:2);return sum+v-(v>9?9:0)},0)%10===0}
@@ -293,7 +326,7 @@ switch(cmd){
 case 'menu':return modal('Menú',`<nav class="menu">${nav()}${me?who():loginActions()}</nav>`)
 case 'close':return $('dialog').close()
 case 'yes':$('dialog').close();return confirmAction?.()
-case 'reset':return modal('¿Restablecer la demostración?','<p>Se perderán los cambios locales y las cuentas nuevas de este navegador.</p>',()=>{db=seed();draft={};next='';filters={};tableState={};guideSeen={};try{localStorage.removeItem(guideKey)}catch{}update('Demo restablecida','home',false)})
+case 'reset':return modal('¿Restablecer la demostración?','<p>Se perderán los cambios locales y las cuentas nuevas de este navegador.</p>',()=>{db=seed();draft={};next='';filters={};tableState={};update('Demo restablecida','home',false)})
 case 'guide':if(arg==='next')return moveGuide(1);if(arg==='prev')return moveGuide(-1);if(arg==='close')return endGuide();guideStep=0;return openGuide(0)
 case 'demo':return enter(idx)
 case 'as':next='apply/'+idx;return enter(0)
@@ -338,6 +371,5 @@ view.finished.catch(()=>{if(!applied){viewTransitionsReliable=false;apply()}})
 }catch{viewTransitionsReliable=false;apply()}
 })
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){db=JSON.parse(e.newValue);render()}})
-offerGuide=db.current!=null&&!guideSeen[user(db.current).role]
 render()
 

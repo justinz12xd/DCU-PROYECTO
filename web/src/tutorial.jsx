@@ -1,7 +1,6 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
+import React,{useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,X} from 'lucide-react'
 
-const storageKey='uleam.tutorial'
 const steps=[
   {selector:'[data-tour="portada"]',title:'La portada',text:'Presenta la plataforma. El titular es la promesa: encontrar trabajo o dar el siguiente paso con la comunidad ULEAM. Desde aquí no se crea todavía una cuenta.'},
   {selector:'[data-tour="buscador"]',title:'El buscador',text:'Sirve para ir a las ofertas de prueba por cargo, empresa o habilidad. Buscar abre la demo con ese filtro. «Ver todas las ofertas» entra sin filtro. «Soy empresa» lleva al registro de empresa.'},
@@ -14,35 +13,39 @@ const steps=[
   {selector:'[data-tour="empezar"]',title:'Por dónde seguir',text:'Crear cuenta abre el registro real del portal. Entrar a la demo recorre los tres roles con datos ficticios, sin guardar nada en el servidor.'}
 ]
 
-function readSeen(){
-  try{return localStorage.getItem(storageKey)==='visto'}catch{return true}
+const edge=16,gap=14
+// Paradas del recorrido: el módulo entero si cabe en pantalla; si no, pasa por el título y termina en el final.
+function stops(target,ch){
+  const raw=target.getBoundingClientRect()
+  if(raw.height<8||target.closest('.sidebar'))return [scrollY]
+  const absTop=raw.top+scrollY,h=raw.height
+  const maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight)
+  const clamp=y=>Math.min(maxScroll,Math.max(0,y))
+  if(target.querySelector('.pin')&&h>innerHeight*1.4)return [clamp(absTop+h-innerHeight)]
+  const room=innerHeight-edge*2-ch-gap
+  if(h<=room)return [clamp(absTop-Math.max(edge,(innerHeight-(h+gap+ch))/2))]
+  const leftover=innerHeight-edge-h
+  if(leftover>=ch+gap)return [clamp(absTop-edge)]
+  return [clamp(absTop-edge),clamp(absTop-(innerHeight-edge-ch-gap-h))]
 }
-function remember(){
-  try{localStorage.setItem(storageKey,'visto')}catch{/* el navegador puede bloquear el almacenamiento */}
-}
-// Deja el recuadro visible y coloca la tarjeta encima, o debajo si no cabe.
 function spot(target,card){
   const raw=target.getBoundingClientRect()
-  const ch=card?.offsetHeight||190
+  const ch=card?.offsetHeight||210
   const cw=card?.offsetWidth||Math.min(420,innerWidth-32)
-  const gap=12
-  const left=Math.min(Math.max(16,raw.left),innerWidth-cw-16)
-  const holeLeft=Math.max(8,raw.left)
-  const holeRight=Math.min(innerWidth-8,raw.right)
-  let cardTop=raw.top-ch-gap
-  let holeTop=Math.max(8,raw.top)
-  let holeBottom=Math.min(innerHeight-8,raw.bottom)
-  if(cardTop<12){
-    const below=Math.min(raw.bottom,innerHeight-8)+gap
-    if(below+ch<=innerHeight-8)cardTop=below
-    else cardTop=Math.max(12,innerHeight-ch-12)
+  const visTop=Math.max(edge,raw.top),visBottom=Math.min(innerHeight-edge,raw.bottom)
+  const visLeft=Math.max(edge,raw.left),visRight=Math.min(innerWidth-edge,raw.right)
+  const below=innerHeight-edge-visBottom,above=visTop-edge
+  let cardTop,cardLeft=Math.min(Math.max(edge,raw.left),innerWidth-cw-edge)
+  if(below>=ch+gap)cardTop=visBottom+gap
+  else if(above>=ch+gap)cardTop=visTop-ch-gap
+  else cardTop=below>=above?Math.max(edge,innerHeight-ch-edge):edge
+  let holeTop=visTop,holeBottom=visBottom,holeLeft=visLeft,holeRight=visRight
+  if(cardTop<holeBottom&&cardTop+ch>holeTop&&cardLeft<holeRight&&cardLeft+cw>holeLeft){
+    if(cardTop<=holeTop)holeTop=Math.min(holeBottom-48,cardTop+ch+gap)
+    else holeBottom=Math.max(holeTop+48,cardTop-gap)
   }
-  if(cardTop<holeBottom&&cardTop+ch>holeTop){
-    if(cardTop<=holeTop)holeTop=cardTop+ch+gap
-    else holeBottom=cardTop-gap
-  }
-  if(holeBottom<holeTop+48)holeBottom=Math.min(innerHeight-8,holeTop+48)
-  return {cardTop,cardLeft:left,rect:{top:holeTop,left:holeLeft,width:Math.max(48,holeRight-holeLeft),height:Math.max(48,holeBottom-holeTop)}}
+  if(holeBottom<holeTop+48)holeBottom=Math.min(innerHeight-edge,holeTop+48)
+  return {cardTop,cardLeft,rect:{top:holeTop,left:holeLeft,width:Math.max(48,holeRight-holeLeft),height:Math.max(48,holeBottom-holeTop)}}
 }
 
 export function Tutorial(){
@@ -52,19 +55,37 @@ export function Tutorial(){
   const title=useRef(null)
   const button=useRef(null)
   const card=useRef(null)
-  useEffect(()=>{
-    const here=location.hash===''||location.hash==='#inicio'
-    if(here&&!readSeen())setOpen(true)
-  },[])
+  const glide=useRef(0)
   useLayoutEffect(()=>{
     if(!open){setFrame(null);return}
     const target=document.querySelector(steps[step].selector)
     if(!target){setOpen(false);return}
     document.querySelector('.tour-target')?.classList.remove('tour-target')
     target.classList.add('tour-target')
+    const points=stops(target,card.current?.offsetHeight||210)
+    cancelAnimationFrame(glide.current)
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-    const desired=target.getBoundingClientRect().top+scrollY-Math.min(220,innerHeight*0.32)
-    scrollTo({top:Math.max(0,desired),behavior:reduce?'auto':'smooth'})
+    const path=[scrollY,...points]
+    const legs=[]
+    for(let i=0;i<path.length-1;i++)if(Math.abs(path[i+1]-path[i])>=2)legs.push([path[i],path[i+1]])
+    if(reduce||!legs.length)scrollTo(0,path.at(-1))
+    else{
+      const distance=legs.reduce((sum,[a,b])=>sum+Math.abs(b-a),0)
+      const duration=Math.min(2400,Math.max(1100,distance*0.8))
+      const t0=performance.now(),ease=t=>(1-Math.cos(Math.PI*t))/2
+      const tick=now=>{
+        const p=Math.min(1,(now-t0)/duration)
+        let left=ease(p)*distance,y=legs.at(-1)[1]
+        for(const [a,b] of legs){
+          const span=Math.abs(b-a)
+          if(left<=span){y=a+(b-a)*(span?left/span:1);break}
+          left-=span
+        }
+        scrollTo(0,y)
+        if(p<1)glide.current=requestAnimationFrame(tick)
+      }
+      glide.current=requestAnimationFrame(tick)
+    }
     const measure=()=>{
       const next=spot(target,card.current)
       setFrame(prev=>{
@@ -91,6 +112,7 @@ export function Tutorial(){
     window.addEventListener('scroll',measure,true)
     return ()=>{
       cancelAnimationFrame(raf)
+      cancelAnimationFrame(glide.current)
       document.removeEventListener('keydown',onKey)
       window.removeEventListener('hashchange',onHash)
       window.removeEventListener('resize',measure)
@@ -99,7 +121,6 @@ export function Tutorial(){
     }
   },[open,step])
   function close(){
-    remember()
     setOpen(false)
     button.current?.focus()
   }
